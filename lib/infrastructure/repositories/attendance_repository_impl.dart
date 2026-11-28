@@ -1,0 +1,12 @@
+import '../../domain/datasources/attendance_datasource.dart';
+import '../../domain/entities/course_attendance.dart';
+import '../../domain/repositories/attendance_repository.dart';
+
+class AttendanceRepositoryImpl implements AttendanceRepository {
+  final AttendanceDatasource datasource;
+  AttendanceRepositoryImpl(this.datasource);
+
+  @override
+  Future<Map<String, CourseAttendance>> getStudentAttendanceByCourse() =>
+      datasource.getStudentAttendanceByCourse();
+}
