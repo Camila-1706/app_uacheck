@@ -16,4 +16,8 @@ final teacherCoursesProvider = FutureProvider.autoDispose<List<Course>>((ref) {
 final courseStudentsProvider = FutureProvider.autoDispose
     .family<List<EnrolledStudent>, String>((ref, courseId) {
       return ref.watch(courseRepositoryProvider).getCourseStudents(courseId);
-    }); 
+    });
+
+final studentCoursesProvider = FutureProvider.autoDispose<List<Course>>((ref) {
+  return ref.watch(courseRepositoryProvider).getStudentCourses();
+});
