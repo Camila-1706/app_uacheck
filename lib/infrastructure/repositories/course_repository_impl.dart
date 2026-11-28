@@ -44,6 +44,9 @@ class CourseRepositoryImpl implements CourseRepository {
   }
 
   @override
+  Future<List<Course>> getStudentCourses() => datasource.getStudentCourses();
+
+  @override
   Future<List<EnrolledStudent>> getCourseStudents(String courseId) =>
       datasource.getCourseStudents(courseId);
 

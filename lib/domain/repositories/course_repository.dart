@@ -7,6 +7,7 @@ import '../entities/course.dart';
 // Reglas de negocio de las materias.
 abstract class CourseRepository {
   Future<List<Course>> getTeacherCourses();
+  Future<List<Course>> getStudentCourses();
 
   // Crea la materia y devuelve su id
   Future<String> createCourse({

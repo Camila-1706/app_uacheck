@@ -43,6 +43,37 @@ class Course {
         currentMinutes < _toMinutes(endTime);
   }
 
+  // para ScheduleTitle
+  String get startPeriod {
+    final startHour = int.parse(startTime.split(':')[0]);
+    return startHour >= 12 ? 'P.M' : 'A.M';
+  }
+
+  int minutesUntilStart(DateTime now) {
+    final currentMinutes = now.hour * 60 + now.minute;
+    return _toMinutes(startTime) - currentMinutes;
+  }
+
+  // Materias que se dictan hoy, ordenadas por hora de inicio
+  static List<Course> forToday(List<Course> courses, DateTime now) {
+    final todayCourses = courses
+        .where((course) => course.isOnDay(now.weekday))
+        .toList();
+    todayCourses.sort((a, b) => a.startTime.compareTo(b.startTime));
+    return todayCourses;
+  }
+
+  // La clase en curso; si no hay, la próxima de hoy; si no, null
+  static Course? currentOrNext(List<Course> todayCourses, DateTime now) {
+    for (final course in todayCourses) {
+      if (course.isInProgress(now)) return course;
+    }
+    for (final course in todayCourses) {
+      if (course.isUpcoming(now)) return course;
+    }
+    return null;
+  }
+
   bool isUpcoming(DateTime now) {
     final currentMinutes = now.hour * 60 + now.minute;
     return _toMinutes(startTime) > currentMinutes;

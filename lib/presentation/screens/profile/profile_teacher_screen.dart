@@ -1,31 +1,54 @@
 import 'package:app_uacheck_1/config/theme/app_colors.dart';
+import 'package:app_uacheck_1/domain/entities/course.dart';
+import 'package:app_uacheck_1/presentation/providers/providers.dart';
 import 'package:app_uacheck_1/presentation/screens/profile/profile_dialogs.dart';
 import 'package:app_uacheck_1/presentation/widgets/shared/custom_app_bar.dart';
 import 'package:app_uacheck_1/presentation/widgets/shared/custom_bottom_navigation.dart';
 import 'package:app_uacheck_1/presentation/widgets/shared/custom_profile_settings.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class ProfileTeacherScreen extends StatelessWidget {
+class ProfileTeacherScreen extends ConsumerWidget {
   const ProfileTeacherScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final user = ref.watch(authProvider).user;
+    if (user == null) {
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
+
+    final courses = ref
+        .watch(teacherCoursesProvider)
+        .maybeWhen(data: (list) => list, orElse: () => <Course>[]);
+
+    var totalStudents = 0;
+    var weeklyClasses = 0;
+    for (final course in courses) {
+      totalStudents += course.studentsCount;
+      weeklyClasses += course.days.length;
+    }
+
+    final roleLabel = user.program.isEmpty
+        ? 'DOCENTE'
+        : 'DOCENTE · ${user.program.toUpperCase()}';
+
     return Scaffold(
-      appBar: CustomAppBar(title: 'Mi perfil'),
+      appBar: const CustomAppBar(title: 'Mi perfil'),
       body: SafeArea(
         child: SingleChildScrollView(
           child: Padding(
-            padding: EdgeInsets.all(24.0),
+            padding: const EdgeInsets.all(24.0),
             child: Column(
               children: [
-                Text(
+                const Text(
                   'Cuenta Docente',
                   textAlign: TextAlign.left,
                   style: TextStyle(color: AppColors.textMuted, fontSize: 13),
                 ),
                 const SizedBox(height: 10),
                 Container(
-                  padding: EdgeInsets.all(20),
+                  padding: const EdgeInsets.all(20),
                   decoration: BoxDecoration(
                     color: Theme.of(context).colorScheme.surface,
                     border: Border.all(color: AppColors.border),
@@ -34,13 +57,14 @@ class ProfileTeacherScreen extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      CircleAvatar(
+                      const CircleAvatar(
                         radius: 42,
                         backgroundColor: AppColors.successSoft,
                         child: Icon(Icons.person, size: 40),
                       ),
                       Text(
-                        'Nombre',
+                        user.fullName,
+                        textAlign: TextAlign.center,
                         style: TextStyle(
                           fontSize: 20,
                           color: Theme.of(context).colorScheme.onSurface,
@@ -48,15 +72,15 @@ class ProfileTeacherScreen extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        'Correo @udla,seodfg',
-                        style: TextStyle(
+                        user.email,
+                        style: const TextStyle(
                           fontSize: 14,
                           color: AppColors.textMuted,
                         ),
                       ),
-                      SizedBox(height: 10),
+                      const SizedBox(height: 10),
                       Container(
-                        padding: EdgeInsets.all(8.0),
+                        padding: const EdgeInsets.all(8.0),
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(15.0),
                           color: AppColors.successSoft,
@@ -64,14 +88,14 @@ class ProfileTeacherScreen extends StatelessWidget {
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Icon(
+                            const Icon(
                               Icons.school_outlined,
                               size: 18,
                               color: AppColors.primary,
                             ),
                             Text(
-                              'DOCENTE - HUDFKASDLAALD',
-                              style: TextStyle(
+                              roleLabel,
+                              style: const TextStyle(
                                 color: AppColors.primary,
                                 fontWeight: FontWeight.bold,
                               ),
@@ -79,13 +103,22 @@ class ProfileTeacherScreen extends StatelessWidget {
                           ],
                         ),
                       ),
-                      Divider(height: 32, color: AppColors.border),
+                      const Divider(height: 32, color: AppColors.border),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                         children: [
-                          General(valor: 3, descricpion: 'Materias'),
-                          General(valor: 3, descricpion: 'Materias'),
-                          General(valor: 3, descricpion: 'Materias'),
+                          General(
+                            valor: courses.length,
+                            descricpion: 'Materias',
+                          ),
+                          General(
+                            valor: totalStudents,
+                            descricpion: 'Estudiantes',
+                          ),
+                          General(
+                            valor: weeklyClasses,
+                            descricpion: 'Clases/sem',
+                          ),
                         ],
                       ),
                     ],
@@ -128,7 +161,7 @@ class General extends StatelessWidget {
         ),
         Text(
           descricpion,
-          style: TextStyle(fontSize: 18, color: AppColors.textMuted),
+          style: const TextStyle(fontSize: 13, color: AppColors.textMuted),
         ),
       ],
     );

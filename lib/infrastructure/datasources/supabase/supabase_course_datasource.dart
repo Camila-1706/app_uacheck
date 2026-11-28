@@ -140,6 +140,30 @@ class SupabaseCourseDatasource implements CourseDatasource {
   }
 
   @override
+  Future<List<Course>> getStudentCourses() async {
+    try {
+      final rows = await _client
+          .from('courses')
+          .select('*, users!teacher_id(full_name)')
+          .order('start_time');
+
+      return rows
+          .map((row) => CourseMapper.toEntity(CourseModel.fromMap(row)))
+          .toList();
+    } on PostgrestException catch (e) {
+      debugPrint(
+        'Error leyendo materias del estudiante: ${e.code} - ${e.message}',
+      );
+      throw AppException(_dbMessage(e));
+    } catch (e) {
+      debugPrint('Error de red leyendo materias del estudiante: $e');
+      throw const AppException(
+        'No se pudo conectar. Revisa tu internet e intenta de nuevo.',
+      );
+    }
+  }
+
+  @override
   Future<List<EnrolledStudent>> getCourseStudents(String courseId) async {
     try {
       final enrollmentRows = await _client

@@ -4,12 +4,19 @@ import 'package:app_uacheck_1/presentation/widgets/shared/custom_app_bar.dart';
 import 'package:app_uacheck_1/presentation/widgets/shared/custom_bottom_navigation.dart';
 import 'package:app_uacheck_1/presentation/widgets/shared/custom_profile_settings.dart';
 import 'package:flutter/material.dart';
+import 'package:app_uacheck_1/presentation/providers/providers.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class ProfileStudentScreen extends StatelessWidget {
+class ProfileStudentScreen extends ConsumerWidget {
   const ProfileStudentScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final user = ref.watch(authProvider).user;
+    if (user == null) {
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
+
     return Scaffold(
       appBar: const CustomAppBar(title: 'Mi perfil'),
       body: SafeArea(
@@ -57,11 +64,11 @@ class ProfileStudentScreen extends StatelessWidget {
                               ),
                             ),
                             const SizedBox(width: 16),
-                            const Expanded(
+                            Expanded(
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text(
+                                  const Text(
                                     'UNIVERSIDAD DE LA AMAZONIA',
                                     style: TextStyle(
                                       color: Colors.greenAccent,
@@ -69,19 +76,21 @@ class ProfileStudentScreen extends StatelessWidget {
                                       fontWeight: FontWeight.bold,
                                     ),
                                   ),
-                                  SizedBox(height: 4),
+                                  const SizedBox(height: 4),
                                   Text(
-                                    'Josefina\nMendez Mora',
-                                    style: TextStyle(
+                                    user.fullName,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
                                       color: Colors.white,
                                       fontSize: 18,
                                       fontWeight: FontWeight.bold,
                                       height: 1.2,
                                     ),
                                   ),
-                                  SizedBox(height: 4),
-                                  Text(
-                                    'Estudiante activa',
+                                  const SizedBox(height: 4),
+                                  const Text(
+                                    'Estudiante',
                                     style: TextStyle(
                                       color: Colors.white70,
                                       fontSize: 12,
@@ -103,13 +112,13 @@ class ProfileStudentScreen extends StatelessWidget {
                                 _buildInfoField(
                                   context: context,
                                   label: 'CÓDIGO',
-                                  value: '20231248017',
+                                  value: user.code,
                                 ),
                                 const SizedBox(width: 32),
                                 _buildInfoField(
                                   context: context,
                                   label: 'SEDE',
-                                  value: 'Florencia',
+                                  value: user.campus,
                                 ),
                               ],
                             ),
@@ -125,7 +134,7 @@ class ProfileStudentScreen extends StatelessWidget {
                             ),
                             const SizedBox(height: 2),
                             Text(
-                              'Ingeniería de Sistemas',
+                              user.program,
                               style: TextStyle(
                                 color: Theme.of(context).colorScheme.primary,
                                 fontSize: 15,
