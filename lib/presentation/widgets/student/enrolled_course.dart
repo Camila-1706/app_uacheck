@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 class EnrolledCourse extends StatelessWidget {
   final String title;
   final String subtitle;
-  final int percentage;
+  final int? percentage;
   final VoidCallback? onTap;
 
   const EnrolledCourse({
@@ -17,7 +17,7 @@ class EnrolledCourse extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bool isWarning = percentage < 80;
+    final bool isWarning = percentage != null && percentage! < 80;
     final Color mainColor = isWarning
         ? AppColors.warning
         : Theme.of(context).colorScheme.primary;
@@ -78,7 +78,7 @@ class EnrolledCourse extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    '$percentage%',
+                    percentage == null ? '—' : '$percentage%',
                     style: TextStyle(
                       color: mainColor,
                       fontWeight: FontWeight.bold,
@@ -91,7 +91,7 @@ class EnrolledCourse extends StatelessWidget {
               ClipRRect(
                 borderRadius: BorderRadius.circular(6),
                 child: LinearProgressIndicator(
-                  value: percentage / 100,
+                  value: (percentage ?? 0) / 100,
                   backgroundColor: AppColors.background,
                   color: mainColor,
                   minHeight: 6,
