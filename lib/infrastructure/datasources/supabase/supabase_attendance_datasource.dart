@@ -4,6 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../config/helpers/app_exception.dart';
 import '../../../domain/datasources/attendance_datasource.dart';
 import '../../../domain/entities/course_attendance.dart';
+import '../../../domain/entities/attendance_record.dart';
 
 class SupabaseAttendanceDatasource implements AttendanceDatasource {
   SupabaseClient get _client => Supabase.instance.client;
@@ -13,7 +14,7 @@ class SupabaseAttendanceDatasource implements AttendanceDatasource {
     try {
       final sessionRows = await _client
           .from('sessions')
-          .select('id, course_id');
+          .select('id, course_id, ended_at');
       final attendanceRows = await _client
           .from('attendances')
           .select('session_id, status');
@@ -22,6 +23,7 @@ class SupabaseAttendanceDatasource implements AttendanceDatasource {
       final courseOfSession = <String, String>{};
       final totalSessions = <String, int>{};
       for (final row in sessionRows) {
+        if (row['ended_at'] == null) continue; // solo cuentan las finalizadas
         final sessionId = row['id'] as String;
         final courseId = row['course_id'] as String;
         courseOfSession[sessionId] = courseId;
@@ -58,6 +60,76 @@ class SupabaseAttendanceDatasource implements AttendanceDatasource {
       throw const AppException('No se pudo cargar tu asistencia.');
     } catch (e) {
       debugPrint('Error de red leyendo asistencia: $e');
+      throw const AppException(
+        'No se pudo conectar. Revisa tu internet e intenta de nuevo.',
+      );
+    }
+  }
+
+  @override
+  Future<List<AttendanceRecord>> getStudentHistory() async {
+    try {
+      // RLS: solo las sesiones de sus materias y sus propias asistencias
+      final sessionRows = await _client
+          .from('sessions')
+          .select(
+            'id, course_id, started_at, ended_at, courses(name, group_name)',
+          )
+          .order('started_at');
+      final attendanceRows = await _client
+          .from('attendances')
+          .select('session_id, status, marked_at');
+
+      // Estado y hora de marcado de cada sesión donde sí registró
+      final statusBySession = <String, String>{};
+      final markedAtBySession = <String, DateTime>{};
+      for (final row in attendanceRows) {
+        final sessionId = row['session_id'] as String;
+        statusBySession[sessionId] = row['status'] as String;
+        markedAtBySession[sessionId] = DateTime.parse(
+          row['marked_at'] as String,
+        ).toLocal();
+      }
+
+      // Las sesiones llegan de la más antigua a la más reciente,
+      // así que el contador por materia da el número de sesión
+      final sessionCounterByCourse = <String, int>{};
+      final records = <AttendanceRecord>[];
+
+      for (final row in sessionRows) {
+        if (row['ended_at'] == null) continue;
+
+        final sessionId = row['id'] as String;
+        final courseId = row['course_id'] as String;
+        sessionCounterByCourse[courseId] =
+            (sessionCounterByCourse[courseId] ?? 0) + 1;
+
+        final course = row['courses'];
+        final courseTitle = course is Map
+            ? '${course['name']} - ${course['group_name']}'
+            : 'Materia';
+
+        records.add(
+          AttendanceRecord(
+            sessionId: sessionId,
+            courseId: courseId,
+            courseTitle: courseTitle,
+            sessionNumber: sessionCounterByCourse[courseId]!,
+            sessionDate: DateTime.parse(row['started_at'] as String).toLocal(),
+            markedAt: markedAtBySession[sessionId],
+            // sin registro en una sesión finalizada = ausente
+            status: statusBySession[sessionId] ?? 'absent',
+          ),
+        );
+      }
+
+      // Primero las más recientes
+      return records.reversed.toList();
+    } on PostgrestException catch (e) {
+      debugPrint('Error leyendo historial: ${e.code} - ${e.message}');
+      throw const AppException('No se pudo cargar tu historial.');
+    } catch (e) {
+      debugPrint('Error de red leyendo historial: $e');
       throw const AppException(
         'No se pudo conectar. Revisa tu internet e intenta de nuevo.',
       );

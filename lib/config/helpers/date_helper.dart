@@ -32,4 +32,30 @@ class DateHelper {
     if (now.hour < 19) return 'Buenas tardes';
     return 'Buenas noches';
   }
+
+  static const _shortMonthNames = [
+    'ENE',
+    'FEB',
+    'MAR',
+    'ABR',
+    'MAY',
+    'JUN',
+    'JUL',
+    'AGO',
+    'SEP',
+    'OCT',
+    'NOV',
+    'DIC',
+  ];
+
+  // 'OCT'
+  static String shortMonth(DateTime date) => _shortMonthNames[date.month - 1];
+
+  // '10:03 a. m.'
+  static String timeText(DateTime time) {
+    final hour12 = time.hour % 12 == 0 ? 12 : time.hour % 12;
+    final minute = time.minute.toString().padLeft(2, '0');
+    final period = time.hour >= 12 ? 'p. m.' : 'a. m.';
+    return '$hour12:$minute $period';
+  }
 }
