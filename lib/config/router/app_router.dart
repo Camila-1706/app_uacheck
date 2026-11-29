@@ -97,7 +97,9 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/teacher/stats',
-        builder: (context, state) => const CourseStatsScreen(),
+        builder: (context, state) => CourseStatsScreen(
+          initialCourseId: state.uri.queryParameters['courseId'],
+        ),
       ),
       GoRoute(
         path: '/teacher/profile',

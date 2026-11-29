@@ -136,7 +136,7 @@ class CourseDetailScreen extends ConsumerWidget {
               title: 'Estadísticas',
               subtitle: 'Consulta rendimiento y tendencias',
               icon: Icons.show_chart,
-              onTap: () => context.push('/teacher/stats'),
+              onTap: () => context.push('/teacher/stats?courseId=$courseId'),
             ),
 
             const SizedBox(height: 12),
