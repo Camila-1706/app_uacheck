@@ -7,6 +7,7 @@ import 'package:app_uacheck_1/presentation/widgets/teacher/quick_action.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:app_uacheck_1/presentation/widgets/teacher/start_session_dialog.dart';
 
 class CourseDetailScreen extends ConsumerWidget {
   final String courseId;
@@ -33,14 +34,14 @@ class CourseDetailScreen extends ConsumerWidget {
             if (matches.isEmpty) {
               return const Center(child: Text('No se encontró la materia.'));
             }
-            return _buildContent(context, matches.first);
+            return _buildContent(context, ref, matches.first);
           },
         ),
       ),
     );
   }
 
-  Widget _buildContent(BuildContext context, Course course) {
+  Widget _buildContent(BuildContext context, WidgetRef ref, Course course) {
     final headerLabel = course.code.isEmpty
         ? course.groupName
         : '${course.code} · ${course.groupName}';
@@ -115,7 +116,7 @@ class CourseDetailScreen extends ConsumerWidget {
             QuickActionTile(
               title: 'Generar código QR',
               icon: Icons.qr_code_2,
-              onTap: () => context.push('/teacher/generate-qr'),
+              onTap: () => startAttendanceSession(context, ref, course),
             ),
 
             QuickActionTile(
@@ -127,9 +128,14 @@ class CourseDetailScreen extends ConsumerWidget {
 
             QuickActionTile(
               title: 'Tomar asistencia',
-              subtitle: 'Inicia una sesión con QR',
+              subtitle: 'Escanea el QR de tus estudiantes',
               icon: Icons.crop_free,
-              onTap: () => context.push('/teacher/live-session'),
+              onTap: () => startAttendanceSession(
+                context,
+                ref,
+                course,
+                openScanner: true,
+              ),
             ),
 
             QuickActionTile(

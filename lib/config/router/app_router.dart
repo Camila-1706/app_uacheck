@@ -83,12 +83,14 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
 
       GoRoute(
-        path: '/teacher/generate-qr',
-        builder: (context, state) => const GenerateQrScreen(),
+        path: '/teacher/session/:sessionId/qr',
+        builder: (context, state) =>
+            GenerateQrScreen(sessionId: state.pathParameters['sessionId']!),
       ),
       GoRoute(
-        path: '/teacher/live-session',
-        builder: (context, state) => const LiveSessionScreen(),
+        path: '/teacher/session/:sessionId/scan',
+        builder: (context, state) =>
+            LiveSessionScreen(sessionId: state.pathParameters['sessionId']!),
       ),
       GoRoute(
         path: '/teacher/course/:courseId/students',

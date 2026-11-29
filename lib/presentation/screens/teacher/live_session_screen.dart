@@ -6,7 +6,9 @@ import 'package:app_uacheck_1/presentation/widgets/shared/custom_attendance_stud
 import 'package:flutter/material.dart';
 
 class LiveSessionScreen extends StatelessWidget {
-  const LiveSessionScreen({super.key});
+  final String sessionId;
+
+  const LiveSessionScreen({super.key, required this.sessionId});
 
   @override
   Widget build(BuildContext context) {

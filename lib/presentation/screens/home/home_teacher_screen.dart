@@ -10,7 +10,7 @@ import 'package:app_uacheck_1/presentation/widgets/teacher/schedule_title.dart';
 import 'package:app_uacheck_1/presentation/widgets/teacher/summary_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
+import 'package:app_uacheck_1/presentation/widgets/teacher/start_session_dialog.dart';
 
 class HomeTeacherScreen extends ConsumerWidget {
   const HomeTeacherScreen({super.key});
@@ -42,7 +42,7 @@ class HomeTeacherScreen extends ConsumerWidget {
                 child: Center(child: CircularProgressIndicator()),
               ),
               error: (error, _) => _buildError(ref, error),
-              data: (courses) => _buildContent(context, user, courses),
+              data: (courses) => _buildContent(context, ref, user, courses),
             ),
           ),
         ),
@@ -72,6 +72,7 @@ class HomeTeacherScreen extends ConsumerWidget {
 
   Widget _buildContent(
     BuildContext context,
+    WidgetRef ref,
     AppUser user,
     List<Course> courses,
   ) {
@@ -105,7 +106,7 @@ class HomeTeacherScreen extends ConsumerWidget {
         ),
         const SizedBox(height: 15),
 
-        _buildNextSessionCard(context, nextCourse, now),
+        _buildNextSessionCard(context, ref, nextCourse, now),
 
         const SizedBox(height: 15),
         Text(
@@ -178,6 +179,7 @@ class HomeTeacherScreen extends ConsumerWidget {
 
   Widget _buildNextSessionCard(
     BuildContext context,
+    WidgetRef ref,
     Course? course,
     DateTime now,
   ) {
@@ -253,7 +255,7 @@ class HomeTeacherScreen extends ConsumerWidget {
               backgroundColor: AppColors.success,
               foregroundColor: AppColors.background,
             ),
-            onPressed: () => context.push('/teacher/live-session'),
+            onPressed: () => startAttendanceSession(context, ref, course),
             icon: const Icon(Icons.play_circle_fill),
             label: const Text('Iniciar toma de asistencia'),
           ),
