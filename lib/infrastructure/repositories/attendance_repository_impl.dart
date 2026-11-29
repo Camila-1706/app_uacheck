@@ -1,6 +1,7 @@
 import '../../domain/datasources/attendance_datasource.dart';
 import '../../domain/entities/attendance_record.dart';
 import '../../domain/entities/course_attendance.dart';
+import '../../domain/entities/course_stats.dart';
 import '../../domain/repositories/attendance_repository.dart';
 
 class AttendanceRepositoryImpl implements AttendanceRepository {
@@ -14,4 +15,8 @@ class AttendanceRepositoryImpl implements AttendanceRepository {
   @override
   Future<List<AttendanceRecord>> getStudentHistory() =>
       datasource.getStudentHistory();
+
+  @override
+  Future<CourseStats> getCourseStats(String courseId) =>
+      datasource.getCourseStats(courseId);
 }

@@ -5,6 +5,7 @@ import '../../../config/helpers/app_exception.dart';
 import '../../../domain/datasources/attendance_datasource.dart';
 import '../../../domain/entities/course_attendance.dart';
 import '../../../domain/entities/attendance_record.dart';
+import '../../../domain/entities/course_stats.dart';
 
 class SupabaseAttendanceDatasource implements AttendanceDatasource {
   SupabaseClient get _client => Supabase.instance.client;
@@ -60,6 +61,79 @@ class SupabaseAttendanceDatasource implements AttendanceDatasource {
       throw const AppException('No se pudo cargar tu asistencia.');
     } catch (e) {
       debugPrint('Error de red leyendo asistencia: $e');
+      throw const AppException(
+        'No se pudo conectar. Revisa tu internet e intenta de nuevo.',
+      );
+    }
+  }
+
+  @override
+  Future<CourseStats> getCourseStats(String courseId) async {
+    try {
+      final enrollmentRows = await _client
+          .from('enrollments')
+          .select('student_code')
+          .eq('course_id', courseId);
+
+      final sessionRows = await _client
+          .from('sessions')
+          .select('id, started_at, ended_at')
+          .eq('course_id', courseId)
+          .order('started_at');
+
+      // Solo cuentan las sesiones finalizadas
+      final sessionIds = <String>[];
+      final sessionDates = <String, DateTime>{};
+      for (final row in sessionRows) {
+        if (row['ended_at'] == null) continue;
+        final sessionId = row['id'] as String;
+        sessionIds.add(sessionId);
+        sessionDates[sessionId] = DateTime.parse(row['started_at'] as String)
+            .toLocal();
+      }
+
+      final presentBySession = <String, int>{};
+      final lateBySession = <String, int>{};
+
+      if (sessionIds.isNotEmpty) {
+        final attendanceRows = await _client
+            .from('attendances')
+            .select('session_id, status')
+            .inFilter('session_id', sessionIds);
+
+        for (final row in attendanceRows) {
+          final sessionId = row['session_id'] as String;
+          final status = row['status'] as String;
+          if (status == 'present') {
+            presentBySession[sessionId] =
+                (presentBySession[sessionId] ?? 0) + 1;
+          } else if (status == 'late') {
+            lateBySession[sessionId] = (lateBySession[sessionId] ?? 0) + 1;
+          }
+        }
+      }
+
+      final sessions = <SessionAttendance>[];
+      for (final sessionId in sessionIds) {
+        sessions.add(
+          SessionAttendance(
+            sessionId: sessionId,
+            date: sessionDates[sessionId]!,
+            presentCount: presentBySession[sessionId] ?? 0,
+            lateCount: lateBySession[sessionId] ?? 0,
+          ),
+        );
+      }
+
+      return CourseStats(
+        enrolledStudents: enrollmentRows.length,
+        sessions: sessions,
+      );
+    } on PostgrestException catch (e) {
+      debugPrint('Error leyendo estadísticas: ${e.code} - ${e.message}');
+      throw const AppException('No se pudieron cargar las estadísticas.');
+    } catch (e) {
+      debugPrint('Error de red leyendo estadísticas: $e');
       throw const AppException(
         'No se pudo conectar. Revisa tu internet e intenta de nuevo.',
       );

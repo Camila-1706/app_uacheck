@@ -1,8 +1,10 @@
 import '../entities/attendance_record.dart';
 import '../entities/course_attendance.dart';
+import '../entities/course_stats.dart';
 
 abstract class AttendanceRepository {
   Future<Map<String, CourseAttendance>> getStudentAttendanceByCourse();
 
   Future<List<AttendanceRecord>> getStudentHistory();
+  Future<CourseStats> getCourseStats(String courseId);
 }
