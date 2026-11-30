@@ -7,6 +7,8 @@ import 'package:app_uacheck_1/presentation/providers/providers.dart';
 import 'package:app_uacheck_1/presentation/widgets/shared/custom_app_bar.dart';
 import 'package:app_uacheck_1/presentation/widgets/shared/custom_bottom_navigation.dart';
 import 'package:app_uacheck_1/presentation/widgets/shared/custom_button.dart';
+import 'package:app_uacheck_1/config/helpers/context_extensions.dart';
+import 'package:app_uacheck_1/config/helpers/report_exporter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -21,7 +23,34 @@ class CourseStatsScreen extends ConsumerStatefulWidget {
 
 class _CourseStatsScreenState extends ConsumerState<CourseStatsScreen> {
   bool isExcelSelected = true;
+  bool _exporting = false;
   String? _selectedCourseId; // materia elegida con el selector
+
+  Future<void> _exportReport(Course course) async {
+    setState(() => _exporting = true);
+
+    try {
+      final report = await ref
+          .read(attendanceRepositoryProvider)
+          .getCourseReport(course.id);
+
+      if (!report.hasSessions) {
+        if (mounted) {
+          context.showMessage(
+            'Aún no hay sesiones finalizadas para exportar.',
+            error: true,
+          );
+        }
+        return;
+      }
+
+      await ReportExporter.share(report: report, asExcel: isExcelSelected);
+    } catch (e) {
+      if (mounted) context.showMessage(AppException.messageOf(e), error: true);
+    } finally {
+      if (mounted) setState(() => _exporting = false);
+    }
+  }
 
   Future<void> _showCoursePicker(List<Course> courses) async {
     final pickedCourseId = await showModalBottomSheet<String>(
@@ -184,7 +213,8 @@ class _CourseStatsScreenState extends ConsumerState<CourseStatsScreen> {
               : 'Exportar reporte (CSV)',
           icon: Icons.file_download_outlined,
           isOutlined: true,
-          onPressed: () {},
+          isLoading: _exporting,
+          onPressed: _exporting ? null : () => _exportReport(selectedCourse),
         ),
         const SizedBox(height: 20),
 

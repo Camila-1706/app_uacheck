@@ -5,6 +5,7 @@ import '../../../config/helpers/app_exception.dart';
 import '../../../domain/datasources/attendance_datasource.dart';
 import '../../../domain/entities/course_attendance.dart';
 import '../../../domain/entities/attendance_record.dart';
+import '../../../domain/entities/course_report.dart';
 import '../../../domain/entities/course_stats.dart';
 
 class SupabaseAttendanceDatasource implements AttendanceDatasource {
@@ -204,6 +205,92 @@ class SupabaseAttendanceDatasource implements AttendanceDatasource {
       throw const AppException('No se pudo cargar tu historial.');
     } catch (e) {
       debugPrint('Error de red leyendo historial: $e');
+      throw const AppException(
+        'No se pudo conectar. Revisa tu internet e intenta de nuevo.',
+      );
+    }
+  }
+
+  @override
+  Future<CourseReport> getCourseReport(String courseId) async {
+    try {
+      final courseRow = await _client
+          .from('courses')
+          .select('name, group_name')
+          .eq('id', courseId)
+          .single();
+      final courseTitle = '${courseRow['name']} - ${courseRow['group_name']}';
+
+      final enrollmentRows = await _client
+          .from('enrollments')
+          .select('student_code, student_name')
+          .eq('course_id', courseId)
+          .order('student_name');
+
+      final sessionRows = await _client
+          .from('sessions')
+          .select('id, started_at, ended_at')
+          .eq('course_id', courseId)
+          .order('started_at');
+
+      // Solo cuentan las sesiones finalizadas
+      final sessionIds = <String>[];
+      final sessionDates = <DateTime>[];
+      for (final row in sessionRows) {
+        if (row['ended_at'] == null) continue;
+        sessionIds.add(row['id'] as String);
+        sessionDates.add(DateTime.parse(row['started_at'] as String).toLocal());
+      }
+
+      // id de sesión -> (código del estudiante -> estado)
+      final statusBySessionAndCode = <String, Map<String, String>>{};
+      if (sessionIds.isNotEmpty) {
+        final attendanceRows = await _client
+            .from('attendances')
+            .select('session_id, status, users(code)')
+            .inFilter('session_id', sessionIds);
+
+        for (final row in attendanceRows) {
+          final user = row['users'];
+          if (user is! Map) continue;
+
+          final sessionId = row['session_id'] as String;
+          final statusesOfSession =
+              statusBySessionAndCode[sessionId] ?? <String, String>{};
+          statusesOfSession[user['code'] as String] = row['status'] as String;
+          statusBySessionAndCode[sessionId] = statusesOfSession;
+        }
+      }
+
+      final students = <ReportStudent>[];
+      for (final row in enrollmentRows) {
+        final code = row['student_code'] as String;
+
+        final statuses = <String>[];
+        for (final sessionId in sessionIds) {
+          // Sin registro en una sesión finalizada = ausente
+          statuses.add(statusBySessionAndCode[sessionId]?[code] ?? 'absent');
+        }
+
+        students.add(
+          ReportStudent(
+            code: code,
+            name: row['student_name'] as String? ?? '',
+            statuses: statuses,
+          ),
+        );
+      }
+
+      return CourseReport(
+        courseTitle: courseTitle,
+        sessionDates: sessionDates,
+        students: students,
+      );
+    } on PostgrestException catch (e) {
+      debugPrint('Error armando reporte: ${e.code} - ${e.message}');
+      throw const AppException('No se pudo generar el reporte.');
+    } catch (e) {
+      debugPrint('Error de red armando reporte: $e');
       throw const AppException(
         'No se pudo conectar. Revisa tu internet e intenta de nuevo.',
       );
