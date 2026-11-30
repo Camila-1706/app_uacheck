@@ -139,4 +139,27 @@ class SupabaseSessionDatasource implements SessionDatasource {
     }
     return 'No se pudo completar la operación de la sesión.';
   }
+
+  @override
+  Future<String> markAttendanceByQr({
+    required String sessionId,
+    required String token,
+    required double latitude,
+    required double longitude,
+  }) async {
+    try {
+      final status = await _client.rpc(
+        'mark_attendance_by_qr',
+        params: {
+          'p_session_id': sessionId,
+          'p_token': token,
+          'p_latitude': latitude,
+          'p_longitude': longitude,
+        },
+      );
+      return status as String;
+    } catch (e) {
+      throw _toAppException(e);
+    }
+  }
 }

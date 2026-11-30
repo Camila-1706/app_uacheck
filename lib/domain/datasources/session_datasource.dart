@@ -16,4 +16,12 @@ abstract class SessionDatasource {
   Future<AttendanceSession> getSession(String sessionId);
 
   Future<List<SessionRecord>> getSessionRecords(String sessionId);
+
+  // Devuelve 'present' o 'late'
+  Future<String> markAttendanceByQr({
+    required String sessionId,
+    required String token,
+    required double latitude,
+    required double longitude,
+  });
 }

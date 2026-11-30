@@ -43,4 +43,17 @@ class SessionRepositoryImpl implements SessionRepository {
   @override
   Future<List<SessionRecord>> getSessionRecords(String sessionId) =>
       datasource.getSessionRecords(sessionId);
+
+  @override
+  Future<String> markAttendanceByQr({
+    required String sessionId,
+    required String token,
+    required double latitude,
+    required double longitude,
+  }) => datasource.markAttendanceByQr(
+    sessionId: sessionId,
+    token: token,
+    latitude: latitude,
+    longitude: longitude,
+  );
 }
