@@ -7,6 +7,7 @@ import 'package:app_uacheck_1/presentation/widgets/teacher/quick_action.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:app_uacheck_1/config/helpers/date_helper.dart';
 import 'package:app_uacheck_1/presentation/widgets/teacher/start_session_dialog.dart';
 
 class CourseDetailScreen extends ConsumerWidget {
@@ -37,6 +38,82 @@ class CourseDetailScreen extends ConsumerWidget {
             return _buildContent(context, ref, matches.first);
           },
         ),
+      ),
+    );
+  }
+
+  Widget _buildLastSessionCard(BuildContext context, WidgetRef ref) {
+    final statsAsync = ref.watch(courseStatsProvider(courseId));
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16.0),
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.surface,
+        borderRadius: BorderRadius.circular(12.0),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: statsAsync.when(
+        loading: () => const Center(
+          child: SizedBox(
+            height: 24,
+            width: 24,
+            child: CircularProgressIndicator(strokeWidth: 2),
+          ),
+        ),
+        error: (error, _) => Text(
+          AppException.messageOf(error),
+          style: const TextStyle(color: AppColors.danger, fontSize: 12),
+        ),
+        data: (stats) {
+          if (!stats.hasSessions) {
+            return const Text(
+              'Aún no hay sesiones finalizadas en esta materia.',
+              style: TextStyle(color: AppColors.textMuted, fontSize: 13),
+            );
+          }
+
+          // Las sesiones vienen de la más antigua a la más reciente
+          final lastSession = stats.sessions.last;
+          final sessionDate =
+              '${lastSession.date.day} ${DateHelper.shortMonth(lastSession.date)}';
+
+          return Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'ÚLTIMA SESIÓN · $sessionDate',
+                    style: const TextStyle(
+                      color: AppColors.textMuted,
+                      fontSize: 10.0,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    '${lastSession.attendedCount} de ${stats.enrolledStudents} presentes',
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.onSurface,
+                      fontSize: 15.0,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ],
+              ),
+              Text(
+                '${stats.sessionPercentage(lastSession)}%',
+                style: TextStyle(
+                  color: Theme.of(context).colorScheme.primary,
+                  fontSize: 22.0,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ],
+          );
+        },
       ),
     );
   }
@@ -146,49 +223,7 @@ class CourseDetailScreen extends ConsumerWidget {
             ),
 
             const SizedBox(height: 12),
-            Container(
-              padding: const EdgeInsets.all(16.0),
-              decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.surface,
-                borderRadius: BorderRadius.circular(12.0),
-                border: Border.all(color: AppColors.border),
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        'ÚLTIMA SESIÓN · 29 SEP',
-                        style: TextStyle(
-                          color: AppColors.textMuted,
-                          fontSize: 10.0,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        '29 de 32 presentes',
-                        style: TextStyle(
-                          color: Theme.of(context).colorScheme.onSurface,
-                          fontSize: 15.0,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ],
-                  ),
-                  Text(
-                    '91%',
-                    style: TextStyle(
-                      color: Theme.of(context).colorScheme.primary,
-                      fontSize: 22.0,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ],
-              ),
-            ),
+            _buildLastSessionCard(context, ref),
           ],
         ),
       ),
