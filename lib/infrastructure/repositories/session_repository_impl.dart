@@ -1,6 +1,8 @@
 import '../../config/helpers/app_exception.dart';
 import '../../domain/datasources/session_datasource.dart';
 import '../../domain/entities/attendance_session.dart';
+import '../../domain/entities/roster_entry.dart';
+import '../../domain/entities/scan_result.dart';
 import '../../domain/entities/session_record.dart';
 import '../../domain/repositories/session_repository.dart';
 
@@ -56,4 +58,38 @@ class SessionRepositoryImpl implements SessionRepository {
     latitude: latitude,
     longitude: longitude,
   );
+
+  @override
+  Future<String> createStudentQrToken() => datasource.createStudentQrToken();
+
+  @override
+  Future<ScanResult> markAttendanceByTeacherScan({
+    required String sessionId,
+    required String token,
+  }) => datasource.markAttendanceByTeacherScan(
+    sessionId: sessionId,
+    token: token,
+  );
+
+  @override
+  Future<void> setAttendanceManually({
+    required String sessionId,
+    required String studentCode,
+    required String status,
+  }) {
+    //solo estos tres estados existen
+    const validStatuses = ['present', 'late', 'absent'];
+    if (!validStatuses.contains(status)) {
+      throw const AppException('Estado de asistencia no válido.');
+    }
+    return datasource.setAttendanceManually(
+      sessionId: sessionId,
+      studentCode: studentCode,
+      status: status,
+    );
+  }
+
+  @override
+  Future<List<RosterEntry>> getSessionRoster(String sessionId) =>
+      datasource.getSessionRoster(sessionId);
 }

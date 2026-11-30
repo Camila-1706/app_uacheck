@@ -4,6 +4,8 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../config/helpers/app_exception.dart';
 import '../../../domain/datasources/session_datasource.dart';
 import '../../../domain/entities/attendance_session.dart';
+import '../../../domain/entities/roster_entry.dart';
+import '../../../domain/entities/scan_result.dart';
 import '../../../domain/entities/session_record.dart';
 
 class SupabaseSessionDatasource implements SessionDatasource {
@@ -158,6 +160,121 @@ class SupabaseSessionDatasource implements SessionDatasource {
         },
       );
       return status as String;
+    } catch (e) {
+      throw _toAppException(e);
+    }
+  }
+
+  @override
+  Future<String> createStudentQrToken() async {
+    try {
+      final token = await _client.rpc('create_student_qr_token');
+      return token as String;
+    } catch (e) {
+      throw _toAppException(e);
+    }
+  }
+
+  @override
+  Future<ScanResult> markAttendanceByTeacherScan({
+    required String sessionId,
+    required String token,
+  }) async {
+    try {
+      final result = await _client.rpc(
+        'mark_attendance_by_teacher_scan',
+        params: {'p_session_id': sessionId, 'p_token': token},
+      );
+      return ScanResult(
+        studentName: result['full_name'] as String,
+        status: result['status'] as String,
+      );
+    } catch (e) {
+      throw _toAppException(e);
+    }
+  }
+
+  @override
+  Future<void> setAttendanceManually({
+    required String sessionId,
+    required String studentCode,
+    required String status,
+  }) async {
+    try {
+      await _client.rpc(
+        'set_attendance_manually',
+        params: {
+          'p_session_id': sessionId,
+          'p_student_code': studentCode,
+          'p_status': status,
+        },
+      );
+    } catch (e) {
+      throw _toAppException(e);
+    }
+  }
+
+  @override
+  Future<List<RosterEntry>> getSessionRoster(String sessionId) async {
+    try {
+      final sessionRow = await _client
+          .from('sessions')
+          .select('course_id')
+          .eq('id', sessionId)
+          .single();
+      final courseId = sessionRow['course_id'] as String;
+
+      final enrollmentRows = await _client
+          .from('enrollments')
+          .select('student_code, student_name')
+          .eq('course_id', courseId);
+
+      final attendanceRows = await _client
+          .from('attendances')
+          .select('status, marked_at, users(code, full_name)')
+          .eq('session_id', sessionId);
+
+      // Datos de los que ya tienen registro, por código de estudiante
+      final statusByCode = <String, String>{};
+      final markedAtByCode = <String, DateTime>{};
+      final nameByCode = <String, String>{};
+      for (final row in attendanceRows) {
+        final user = row['users'];
+        if (user is! Map) continue;
+        final code = user['code'] as String;
+        statusByCode[code] = row['status'] as String;
+        markedAtByCode[code] = DateTime.parse(row['marked_at'] as String)
+            .toLocal();
+        nameByCode[code] = user['full_name'] as String;
+      }
+
+      final markedEntries = <RosterEntry>[];
+      final pendingEntries = <RosterEntry>[];
+      for (final row in enrollmentRows) {
+        final code = row['student_code'] as String;
+        final enrollmentName = row['student_name'] as String? ?? '';
+        final name = enrollmentName.isNotEmpty
+            ? enrollmentName
+            : (nameByCode[code] ?? '');
+
+        final entry = RosterEntry(
+          studentCode: code,
+          studentName: name,
+          status: statusByCode[code],
+          markedAt: markedAtByCode[code],
+        );
+
+        if (entry.hasRecord) {
+          markedEntries.add(entry);
+        } else {
+          pendingEntries.add(entry);
+        }
+      }
+
+      // Primero los que marcaron (los más recientes arriba), luego los pendientes
+      markedEntries.sort((a, b) => b.markedAt!.compareTo(a.markedAt!));
+      pendingEntries.sort((a, b) => a.studentName.compareTo(b.studentName));
+      return markedEntries + pendingEntries;
     } catch (e) {
       throw _toAppException(e);
     }

@@ -1,4 +1,6 @@
 import '../entities/attendance_session.dart';
+import '../entities/roster_entry.dart';
+import '../entities/scan_result.dart';
 import '../entities/session_record.dart';
 
 abstract class SessionDatasource {
@@ -24,4 +26,19 @@ abstract class SessionDatasource {
     required double latitude,
     required double longitude,
   });
+
+  Future<String> createStudentQrToken();
+
+  Future<ScanResult> markAttendanceByTeacherScan({
+    required String sessionId,
+    required String token,
+  });
+
+  Future<void> setAttendanceManually({
+    required String sessionId,
+    required String studentCode,
+    required String status,
+  });
+
+  Future<List<RosterEntry>> getSessionRoster(String sessionId);
 }

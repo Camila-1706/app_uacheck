@@ -19,4 +19,16 @@ class QrHelper {
     if (parts.length != 3 || parts[0] != _sessionPrefix) return null;
     return SessionQrData(sessionId: parts[1], token: parts[2]);
   }
+
+  static const _studentPrefix = 'UAS1';
+
+  // Texto que va dentro del QR del estudiante: UAS1|token
+  static String buildStudentQr(String token) => '$_studentPrefix|$token';
+
+  // Devuelve el token, o null si no es un carné de UACheck
+  static String? parseStudentQr(String rawText) {
+    final parts = rawText.split('|');
+    if (parts.length != 2 || parts[0] != _studentPrefix) return null;
+    return parts[1];
+  }
 }
