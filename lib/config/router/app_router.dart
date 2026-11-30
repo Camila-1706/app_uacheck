@@ -20,6 +20,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:app_uacheck_1/presentation/providers/providers.dart';
 
+import '../../presentation/screens/student/student_card_screen.dart';
+
 final routerProvider = Provider<GoRouter>((ref) {
   final refresh = ValueNotifier<int>(0);
 
@@ -128,6 +130,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/student/profile',
         builder: (context, state) => const ProfileStudentScreen(),
+      ),
+      GoRoute(
+        path: '/student/card',
+        builder: (context, state) => const StudentCardScreen(),
       ),
     ],
   );

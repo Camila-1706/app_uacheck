@@ -291,7 +291,7 @@ class _ScanQrScreenState extends ConsumerState<ScanQrScreen> {
                 const SizedBox(height: 16),
 
                 InkWell(
-                  onTap: () {}, // el carné digital se hace en el paso C3
+                  onTap: () => context.push('/student/card'),
                   borderRadius: BorderRadius.circular(14),
                   child: Container(
                     padding: const EdgeInsets.symmetric(
