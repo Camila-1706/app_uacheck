@@ -141,7 +141,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                               return null;
                             },
                             decoration: InputDecoration(
-                              hintText: 'nombre@uniamazonia.edu.co',
+                              hintText: 'nombre@udla.edu.co',
                               hintStyle: const TextStyle(
                                 color: AppColors.textMuted,
                               ),
@@ -240,7 +240,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           Align(
                             alignment: Alignment.centerRight,
                             child: TextButton(
-                              onPressed: () {},
+                              onPressed: () => context.push('/forgot-password'),
                               style: TextButton.styleFrom(
                                 padding: EdgeInsets.zero,
                                 minimumSize: Size.zero,

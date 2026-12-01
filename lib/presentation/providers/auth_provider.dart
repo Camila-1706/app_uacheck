@@ -70,10 +70,21 @@ class AuthNotifier extends StateNotifier<AuthState> {
     state = const AuthState();
   }
 
-    Future<void> resetPassword(String email) async {
+  Future<void> resetPassword(String email) async {
     await _repo.resetPassword(email);
   }
 
+  Future<void> resetPasswordWithCode({
+    required String email,
+    required String code,
+    required String newPassword,
+  }) async {
+    await _repo.resetPasswordWithCode(
+      email: email,
+      code: code,
+      newPassword: newPassword,
+    );
+  }
 }
 
 final authProvider = StateNotifierProvider<AuthNotifier, AuthState>((ref) {

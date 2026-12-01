@@ -20,10 +20,12 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:app_uacheck_1/presentation/providers/providers.dart';
 
+import '../../presentation/screens/auth/forgot_password_screen.dart';
 import '../../presentation/screens/student/student_card_screen.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
   final refresh = ValueNotifier<int>(0);
+  const publicRoutes = ['/welcome', '/login', '/register', '/forgot-password'];
 
   ref.listen(authProvider, (_, _) => refresh.value++);
   ref.onDispose(refresh.dispose);
@@ -63,6 +65,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/register',
         builder: (context, state) => const RegisterScreen(),
+      ),
+      GoRoute(
+        path: '/forgot-password',
+        builder: (context, state) => const ForgotPasswordScreen(),
       ),
 
       //DOCENTE

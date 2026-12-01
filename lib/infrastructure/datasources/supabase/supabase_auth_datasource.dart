@@ -155,6 +155,15 @@ class SupabaseAuthDatasource implements AuthDatasource {
     if (t.contains('rate limit') || t.contains('too many')) {
       return 'Demasiados intentos. Espera un momento.';
     }
+    if (t.contains('different from the old')) {
+      return 'La nueva contraseña debe ser diferente a la anterior.';
+    }
+    if (t.contains('not authorized')) {
+      return 'Este correo aún no puede recibir mensajes. Revisa el SMTP de Supabase.';
+    }
+    if (t.contains('token') || t.contains('otp') || t.contains('expired')) {
+      return 'El código es incorrecto o venció. Pídelo de nuevo.';
+    }
     if (t.contains('password')) {
       return 'La contraseña no cumple los requisitos.';
     }
@@ -166,5 +175,27 @@ class SupabaseAuthDatasource implements AuthDatasource {
       return 'No se pudo conectar con Supabase. Revisa tu internet y la URL.';
     }
     return 'No se pudo completar la operación.';
+  }
+
+  @override
+  Future<void> resetPasswordWithCode({
+    required String email,
+    required String code,
+    required String newPassword,
+  }) async {
+    try {
+      // Verificar el código abre una sesión temporal de recuperación
+      await _client.auth.verifyOTP(
+        email: email.trim(),
+        token: code.trim(),
+        type: OtpType.recovery,
+      );
+
+      await _client.auth.updateUser(UserAttributes(password: newPassword));
+    } on AuthException catch (e) {
+      throw AppException(_authMessage(e.message));
+    } finally {
+      await _client.auth.signOut();
+    }
   }
 }

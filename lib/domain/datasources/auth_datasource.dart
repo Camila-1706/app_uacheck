@@ -16,4 +16,10 @@ abstract class AuthDatasource {
   Future<void> resetPassword(String email);
 
   Future<void> logout();
+
+  Future<void> resetPasswordWithCode({
+    required String email,
+    required String code,
+    required String newPassword,
+  });
 }

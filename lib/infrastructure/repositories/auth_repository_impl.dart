@@ -1,4 +1,5 @@
 import '../../config/helpers/app_exception.dart';
+import '../../config/helpers/validators.dart';
 import '../../domain/datasources/auth_datasource.dart';
 import '../../domain/entities/user.dart';
 import '../../domain/repositories/auth_repository.dart';
@@ -14,7 +15,9 @@ class AuthRepositoryImpl implements AuthRepository {
     if (user.role != role) {
       await datasource.logout();
       final real = user.isTeacher ? 'docente' : 'estudiante';
-      throw AppException('Esta cuenta es de $real. Regresa y elige "Soy $real".');
+      throw AppException(
+        'Esta cuenta es de $real. Regresa y elige "Soy $real".',
+      );
     }
     return user;
   }
@@ -44,4 +47,24 @@ class AuthRepositoryImpl implements AuthRepository {
 
   @override
   Future<void> logout() => datasource.logout();
+
+  @override
+  Future<void> resetPasswordWithCode({
+    required String email,
+    required String code,
+    required String newPassword,
+  }) {
+    // Reglas: el código son solo números y la contraseña cumple los requisitos
+    if (!RegExp(r'^[0-9]{6,10}$').hasMatch(code.trim())) {
+      throw const AppException('Escribe el código que llegó a tu correo.');
+    }
+    final passwordError = Validators.newPassword(newPassword);
+    if (passwordError != null) throw AppException(passwordError);
+
+    return datasource.resetPasswordWithCode(
+      email: email,
+      code: code,
+      newPassword: newPassword,
+    );
+  }
 }
