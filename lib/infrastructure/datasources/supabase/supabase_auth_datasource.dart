@@ -65,6 +65,21 @@ class SupabaseAuthDatasource implements AuthDatasource {
     String roleText = 'student';
     if (role == UserRole.teacher) roleText = 'teacher';
 
+    // El servidor revisa que el código esté libre y que el correo corresponda
+    try {
+      final serverError = await _client.rpc(
+        'check_registration',
+        params: {
+          'p_code': code.trim(),
+          'p_email': email.trim().toLowerCase(),
+          'p_role': roleText,
+        },
+      );
+      if (serverError != null) throw AppException(serverError as String);
+    } on PostgrestException catch (e) {
+      debugPrint('Error revisando registro: ${e.code} - ${e.message}');
+      throw AppException(_dbMessage(e));
+    }
     try {
       // Los datos del perfil se guardan en la cuenta hasta que verifique el código
       await _client.auth.signUp(
@@ -136,6 +151,8 @@ class SupabaseAuthDatasource implements AuthDatasource {
   Future<void> logout() => _client.auth.signOut();
 
   String _dbMessage(PostgrestException e) {
+    // P0001 = errores escritos en las funciones SQL: ya vienen listos para mostrar
+    if (e.code == 'P0001') return e.message;
     // 23505 = dato repetido - código o correo ya existen
     if (e.code == '23505') {
       final text = e.message.toLowerCase();

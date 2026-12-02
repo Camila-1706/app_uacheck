@@ -80,12 +80,17 @@ class SupabaseCourseDatasource implements CourseDatasource {
     try {
       final existingRows = await _client
           .from('enrollments')
-          .select('student_code, student_name')
+          .select('student_code, student_name, student_email')
           .eq('course_id', courseId);
 
       final existingNames = <String, String>{
         for (final row in existingRows)
           row['student_code'] as String: row['student_name'] as String? ?? '',
+      };
+
+      final existingEmails = <String, String>{
+        for (final row in existingRows)
+          row['student_code'] as String: row['student_email'] as String? ?? '',
       };
 
       final added = students
@@ -96,10 +101,14 @@ class SupabaseCourseDatasource implements CourseDatasource {
         final name = student.name.isNotEmpty
             ? student.name
             : existingNames[student.code];
+        final email = student.email.isNotEmpty
+            ? student.email
+            : existingEmails[student.code];
         return {
           'course_id': courseId,
           'student_code': student.code,
           'student_name': name ?? '',
+          'student_email': email ?? '',
         };
       }).toList();
 

@@ -28,8 +28,8 @@ class CsvHelper {
       return latin1.decode(bytes);
     }
   }
-  static StudentImportResult parseStudents(String content, String fileName) {
 
+  static StudentImportResult parseStudents(String content, String fileName) {
     final lines = content.replaceAll('\uFEFF', '').split(RegExp(r'\r\n|\r|\n'));
 
     final headerIndex = lines.indexWhere((line) => line.trim().isNotEmpty);
@@ -38,17 +38,19 @@ class CsvHelper {
     }
 
     final delimiter = _detectDelimiter(lines[headerIndex]);
-    final headers = _splitLine(lines[headerIndex], delimiter)
-        .map(_normalize)
-        .toList();
+    final headers = _splitLine(
+      lines[headerIndex],
+      delimiter,
+    ).map(_normalize).toList();
 
     // Buscamos las columnas por el NOMBRE del encabezado, no por posición
     final codeCol = headers.indexWhere((h) => h.contains('codigo'));
     final nameCol = headers.indexWhere((h) => h.contains('nombre'));
+    final emailCol = headers.indexWhere((h) => h.contains('mail'));
 
     if (codeCol == -1) {
       throw const AppException(
-        'No encontré la columna del código. La primera fila debe ser el '
+        'No se encontró la columna del código. La primera fila debe ser el '
         'encabezado y alguna columna debe llamarse "codigo" '
         '(por ejemplo CODIGOESTUDIANTE).',
       );
@@ -67,18 +69,23 @@ class CsvHelper {
     // Revisa fila por fila
     final students = <ImportedStudent>[];
     final problems = <String>[];
-    final seenCodes = <String>{}; 
+    final seenCodes = <String>{};
 
     for (var i = headerIndex + 1; i < lines.length; i++) {
       if (lines[i].trim().isEmpty) continue; // salta filas en blanco
 
-      final rowNumber = i + 1; 
+      final rowNumber = i + 1;
       final cells = _splitLine(lines[i], delimiter);
 
       final code = codeCol < cells.length ? cells[codeCol] : '';
       var name = '';
       if (nameCol != -1 && nameCol < cells.length) {
         name = cells[nameCol].replaceAll(RegExp(r'\s+'), ' ');
+      }
+
+      var email = '';
+      if (emailCol != -1 && emailCol < cells.length) {
+        email = cells[emailCol].toLowerCase();
       }
 
       if (code.isEmpty) {
@@ -98,7 +105,15 @@ class CsvHelper {
         continue;
       }
 
-      students.add(ImportedStudent(code: code, name: name));
+      // Un correo mal escrito no impide matricular, solo no se guarda
+      if (email.isNotEmpty && Validators.institutionalEmail(email) != null) {
+        problems.add(
+          'Fila $rowNumber: el correo "$email" no es institucional, no se guardó.',
+        );
+        email = '';
+      }
+
+      students.add(ImportedStudent(code: code, name: name, email: email));
     }
 
     return StudentImportResult(
@@ -121,7 +136,6 @@ class CsvHelper {
     return best;
   }
 
-
   static List<String> _splitLine(String line, String delimiter) {
     final cells = <String>[];
     final current = StringBuffer();
@@ -130,7 +144,7 @@ class CsvHelper {
     for (var i = 0; i < line.length; i++) {
       final char = line[i];
       if (char == '"') {
-        insideQuotes = !insideQuotes; 
+        insideQuotes = !insideQuotes;
       } else if (char == delimiter && !insideQuotes) {
         cells.add(current.toString().trim());
         current.clear();
@@ -138,10 +152,9 @@ class CsvHelper {
         current.write(char);
       }
     }
-    cells.add(current.toString().trim()); 
+    cells.add(current.toString().trim());
     return cells;
   }
-
 
   static String _normalize(String text) {
     const withAccent = 'áéíóúüñ';
