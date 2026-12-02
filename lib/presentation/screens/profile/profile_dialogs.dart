@@ -49,15 +49,15 @@ class ProfileDialogs {
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 12),
-            const ListTile(
+            ListTile(
               leading: Icon(Icons.email_outlined, color: AppColors.primary),
-              title: Text('Correo de soporte'),
-              subtitle: Text('soporte.uacheck@uniamazonia.edu.co'),
+              title: const Text('Correo de soporte'),
+              subtitle: const Text('soporte.uacheck@uniamazonia.edu.co'),
             ),
-            const ListTile(
+            ListTile(
               leading: Icon(Icons.qr_code_scanner, color: AppColors.primary),
-              title: Text('¿Problemas con el QR o GPS?'),
-              subtitle: Text(
+              title: const Text('¿Problemas con el QR o GPS?'),
+              subtitle: const Text(
                 'Verifica que tengas el GPS activo o muestra tu carné digital.',
               ),
             ),
@@ -85,7 +85,6 @@ class ProfileDialogs {
               final container = ProviderScope.containerOf(context);
               context.pop();
               container.read(authProvider.notifier).logout();
-              
             },
             child: const Text('Salir'),
           ),
@@ -94,4 +93,3 @@ class ProfileDialogs {
     );
   }
 }
- 

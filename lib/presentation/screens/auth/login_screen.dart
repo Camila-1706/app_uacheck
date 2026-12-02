@@ -78,7 +78,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         color: AppColors.successSoft,
                         borderRadius: BorderRadius.circular(20.0),
                       ),
-                      child: const Text(
+                      child: Text(
                         'PORTAL INSTITUCIONAL',
                         style: TextStyle(
                           color: AppColors.primary,
@@ -91,7 +91,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
                     const SizedBox(height: 16.0),
 
-                    const Text(
+                    Text(
                       'Bienvenido de nuevo',
                       style: TextStyle(
                         fontSize: 24.0,
@@ -119,7 +119,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           // Campo Correo
-                          const Text(
+                          Text(
                             'Correo institucional',
                             style: TextStyle(
                               fontWeight: FontWeight.w600,
@@ -152,19 +152,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                               ),
                               border: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(12.0),
-                                borderSide: const BorderSide(
-                                  color: AppColors.border,
-                                ),
+                                borderSide: BorderSide(color: AppColors.border),
                               ),
                               enabledBorder: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(12.0),
-                                borderSide: const BorderSide(
-                                  color: AppColors.border,
-                                ),
+                                borderSide: BorderSide(color: AppColors.border),
                               ),
                               focusedBorder: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(12.0),
-                                borderSide: const BorderSide(
+                                borderSide: BorderSide(
                                   color: AppColors.primary,
                                   width: 1.5,
                                 ),
@@ -175,7 +171,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           const SizedBox(height: 20.0),
 
                           // Campo Contraseña
-                          const Text(
+                          Text(
                             'Contraseña',
                             style: TextStyle(
                               fontWeight: FontWeight.w600,
@@ -212,19 +208,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                               ),
                               border: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(12.0),
-                                borderSide: const BorderSide(
-                                  color: AppColors.border,
-                                ),
+                                borderSide: BorderSide(color: AppColors.border),
                               ),
                               enabledBorder: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(12.0),
-                                borderSide: const BorderSide(
-                                  color: AppColors.border,
-                                ),
+                                borderSide: BorderSide(color: AppColors.border),
                               ),
                               focusedBorder: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(12.0),
-                                borderSide: const BorderSide(
+                                borderSide: BorderSide(
                                   color: AppColors.primary,
                                   width: 1.5,
                                 ),
@@ -243,7 +235,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                 minimumSize: Size.zero,
                                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                               ),
-                              child: const Text(
+                              child: Text(
                                 '¿Olvidaste tu contraseña?',
                                 style: TextStyle(
                                   color: AppColors.primary,
@@ -278,7 +270,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                               ),
                               GestureDetector(
                                 onTap: () => context.push('/register'),
-                                child: const Text(
+                                child: Text(
                                   'Regístrate',
                                   style: TextStyle(
                                     color: AppColors.primary,

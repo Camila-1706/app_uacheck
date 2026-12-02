@@ -413,7 +413,7 @@ class _ScanQrScreenState extends ConsumerState<ScanQrScreen> {
                 const SizedBox(height: 4),
                 Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.meeting_room_outlined,
                       size: 15,
                       color: AppColors.primary,
@@ -428,7 +428,7 @@ class _ScanQrScreenState extends ConsumerState<ScanQrScreen> {
                     ),
                     if (course.teacherName.isNotEmpty) ...[
                       const SizedBox(width: 12),
-                      const Icon(
+                      Icon(
                         Icons.person_outline,
                         size: 15,
                         color: AppColors.primary,

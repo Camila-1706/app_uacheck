@@ -219,7 +219,7 @@ class HomeTeacherScreen extends ConsumerWidget {
         children: [
           Text(
             label,
-            style: const TextStyle(
+            style: TextStyle(
               color: AppColors.primarySoft,
               fontWeight: FontWeight.bold,
               fontSize: 8.0,
@@ -235,17 +235,11 @@ class HomeTeacherScreen extends ConsumerWidget {
           ),
           Row(
             children: [
-              const Icon(
-                Icons.watch_later_outlined,
-                color: AppColors.primarySoft,
-              ),
+              Icon(Icons.watch_later_outlined, color: AppColors.primarySoft),
               const SizedBox(width: 4),
               Text(
                 '${course.startTime} - ${course.endTime} · Aula ${course.classroom}',
-                style: const TextStyle(
-                  color: AppColors.primarySoft,
-                  fontSize: 15.0,
-                ),
+                style: TextStyle(color: AppColors.primarySoft, fontSize: 15.0),
               ),
             ],
           ),

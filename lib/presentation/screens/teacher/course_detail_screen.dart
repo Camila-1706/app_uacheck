@@ -155,7 +155,7 @@ class CourseDetailScreen extends ConsumerWidget {
                       children: [
                         Text(
                           headerLabel,
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: AppColors.primarySoft,
                             fontSize: 11.0,
                             fontWeight: FontWeight.bold,

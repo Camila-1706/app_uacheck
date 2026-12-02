@@ -38,7 +38,7 @@ class CustomProfileSettings extends StatelessWidget {
               onChanged: onDarkModeChanged ?? (value) {},
             ),
           ),
-          const Divider(height: 1, color: AppColors.border),
+          Divider(height: 1, color: AppColors.border),
           _buildOptionTile(
             context: context,
             icon: Icons.delete_outline,
@@ -50,7 +50,7 @@ class CustomProfileSettings extends StatelessWidget {
             ),
             onTap: onClearCache,
           ),
-          const Divider(height: 1, color: AppColors.border),
+          Divider(height: 1, color: AppColors.border),
           _buildOptionTile(
             context: context,
             icon: Icons.help_outline,
@@ -62,7 +62,7 @@ class CustomProfileSettings extends StatelessWidget {
             ),
             onTap: onHelp,
           ),
-          const Divider(height: 1, color: AppColors.border),
+          Divider(height: 1, color: AppColors.border),
           _buildOptionTile(
             context: context,
             icon: Icons.logout,
@@ -74,6 +74,7 @@ class CustomProfileSettings extends StatelessWidget {
       ),
     );
   }
+
   Widget _buildOptionTile({
     required BuildContext context,
     required IconData icon,
@@ -83,8 +84,9 @@ class CustomProfileSettings extends StatelessWidget {
     VoidCallback? onTap,
     bool isDanger = false,
   }) {
-    final colorPrincipal =
-        isDanger ? AppColors.danger : Theme.of(context).colorScheme.primary;
+    final colorPrincipal = isDanger
+        ? AppColors.danger
+        : Theme.of(context).colorScheme.primary;
 
     return InkWell(
       onTap: onTap,

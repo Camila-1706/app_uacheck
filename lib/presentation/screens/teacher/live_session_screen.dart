@@ -131,7 +131,7 @@ class _LiveSessionScreenState extends ConsumerState<LiveSessionScreen> {
               ),
             ),
             ListTile(
-              leading: const Icon(
+              leading: Icon(
                 Icons.check_circle_outline,
                 color: AppColors.primary,
               ),

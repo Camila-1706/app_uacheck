@@ -5,15 +5,16 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'config/constants/app_constants.dart';
 import 'config/router/app_router.dart';
 import 'config/theme/app_theme.dart';
+import 'config/theme/app_colors.dart';
+import 'presentation/providers/providers.dart';
 
 Future<void> main() async {
-  
   WidgetsFlutterBinding.ensureInitialized();
 
   await Supabase.initialize(
-     url: 'https://ddtdxnjhsupgvorgdemw.supabase.co',
-     publishableKey: 'sb_publishable_Yrz6YCYvPrG87lJNT_YihA_ve2Crnmc',
-   );
+    url: 'https://ddtdxnjhsupgvorgdemw.supabase.co',
+    publishableKey: 'sb_publishable_Yrz6YCYvPrG87lJNT_YihA_ve2Crnmc',
+  );
 
   runApp(const ProviderScope(child: UACheckApp()));
 }
@@ -23,10 +24,17 @@ class UACheckApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final isDarkMode = ref.watch(darkModeProvider);
+    AppColors.isDark = isDarkMode;
+
     return MaterialApp.router(
+      // Al cambiar el modo, la key nueva obliga a redibujar todas las pantallas
+      key: ValueKey(isDarkMode),
       title: AppConstants.appName,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
+      darkTheme: AppTheme.dark,
+      themeMode: isDarkMode ? ThemeMode.dark : ThemeMode.light,
       routerConfig: ref.watch(routerProvider),
     );
   }

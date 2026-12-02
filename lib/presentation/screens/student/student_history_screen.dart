@@ -202,7 +202,7 @@ class _StudentHistoryScreenState extends ConsumerState<StudentHistoryScreen> {
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 10),
           decoration: BoxDecoration(
-            color: isSelected ? Colors.white : Colors.transparent,
+            color: isSelected ? AppColors.surface : Colors.transparent,
             borderRadius: BorderRadius.circular(10),
           ),
           child: Text(

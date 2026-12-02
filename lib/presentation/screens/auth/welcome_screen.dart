@@ -21,12 +21,16 @@ class WelcomeScreen extends ConsumerWidget {
               color: Theme.of(context).colorScheme.primary,
               child: Column(
                 children: [
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(20.0),
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(24),
+                    ),
                     child: Image.asset(
                       'assets/images/logo_uacheck.png',
-                      width: 180,
-                      height: 180,
+                      width: 150,
+                      height: 150,
                       fit: BoxFit.contain,
                     ),
                   ),

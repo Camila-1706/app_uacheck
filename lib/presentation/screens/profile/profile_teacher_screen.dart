@@ -57,7 +57,7 @@ class ProfileTeacherScreen extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      const CircleAvatar(
+                      CircleAvatar(
                         radius: 42,
                         backgroundColor: AppColors.successSoft,
                         child: Icon(Icons.person, size: 40),
@@ -88,14 +88,14 @@ class ProfileTeacherScreen extends ConsumerWidget {
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(
+                            Icon(
                               Icons.school_outlined,
                               size: 18,
                               color: AppColors.primary,
                             ),
                             Text(
                               roleLabel,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 color: AppColors.primary,
                                 fontWeight: FontWeight.bold,
                               ),
@@ -103,7 +103,7 @@ class ProfileTeacherScreen extends ConsumerWidget {
                           ],
                         ),
                       ),
-                      const Divider(height: 32, color: AppColors.border),
+                      Divider(height: 32, color: AppColors.border),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                         children: [

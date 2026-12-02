@@ -84,7 +84,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
+                    Text(
                       'Únete a UACheck',
                       style: TextStyle(
                         fontSize: 24.0,
@@ -108,7 +108,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
+                          Text(
                             'Nombre completo',
                             style: TextStyle(
                               fontWeight: FontWeight.w600,
@@ -135,19 +135,15 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                               ),
                               border: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(12.0),
-                                borderSide: const BorderSide(
-                                  color: AppColors.border,
-                                ),
+                                borderSide: BorderSide(color: AppColors.border),
                               ),
                               enabledBorder: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(12.0),
-                                borderSide: const BorderSide(
-                                  color: AppColors.border,
-                                ),
+                                borderSide: BorderSide(color: AppColors.border),
                               ),
                               focusedBorder: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(12.0),
-                                borderSide: const BorderSide(
+                                borderSide: BorderSide(
                                   color: AppColors.primary,
                                   width: 1.5,
                                 ),
@@ -157,7 +153,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
 
                           const SizedBox(height: 18.0),
 
-                          const Text(
+                          Text(
                             'Código estudiantil o docente',
                             style: TextStyle(
                               fontWeight: FontWeight.w600,
@@ -185,19 +181,15 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                               ),
                               border: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(12.0),
-                                borderSide: const BorderSide(
-                                  color: AppColors.border,
-                                ),
+                                borderSide: BorderSide(color: AppColors.border),
                               ),
                               enabledBorder: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(12.0),
-                                borderSide: const BorderSide(
-                                  color: AppColors.border,
-                                ),
+                                borderSide: BorderSide(color: AppColors.border),
                               ),
                               focusedBorder: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(12.0),
-                                borderSide: const BorderSide(
+                                borderSide: BorderSide(
                                   color: AppColors.primary,
                                   width: 1.5,
                                 ),
@@ -207,7 +199,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
 
                           const SizedBox(height: 18.0),
 
-                          const Text(
+                          Text(
                             'Correo institucional',
                             style: TextStyle(
                               fontWeight: FontWeight.w600,
@@ -235,19 +227,15 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                               ),
                               border: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(12.0),
-                                borderSide: const BorderSide(
-                                  color: AppColors.border,
-                                ),
+                                borderSide: BorderSide(color: AppColors.border),
                               ),
                               enabledBorder: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(12.0),
-                                borderSide: const BorderSide(
-                                  color: AppColors.border,
-                                ),
+                                borderSide: BorderSide(color: AppColors.border),
                               ),
                               focusedBorder: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(12.0),
-                                borderSide: const BorderSide(
+                                borderSide: BorderSide(
                                   color: AppColors.primary,
                                   width: 1.5,
                                 ),
@@ -257,7 +245,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
 
                           const SizedBox(height: 18.0),
 
-                          const Text(
+                          Text(
                             'Contraseña',
                             style: TextStyle(
                               fontWeight: FontWeight.w600,
@@ -289,19 +277,15 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                               ),
                               border: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(12.0),
-                                borderSide: const BorderSide(
-                                  color: AppColors.border,
-                                ),
+                                borderSide: BorderSide(color: AppColors.border),
                               ),
                               enabledBorder: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(12.0),
-                                borderSide: const BorderSide(
-                                  color: AppColors.border,
-                                ),
+                                borderSide: BorderSide(color: AppColors.border),
                               ),
                               focusedBorder: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(12.0),
-                                borderSide: const BorderSide(
+                                borderSide: BorderSide(
                                   color: AppColors.primary,
                                   width: 1.5,
                                 ),
@@ -333,7 +317,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                               ),
                               GestureDetector(
                                 onTap: () => context.push('/login'),
-                                child: const Text(
+                                child: Text(
                                   'Iniciar sesión',
                                   style: TextStyle(
                                     color: AppColors.primary,

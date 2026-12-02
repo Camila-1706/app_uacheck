@@ -174,7 +174,7 @@ class _CourseStatsScreenState extends ConsumerState<CourseStatsScreen> {
                 label: const Text('Excel (.xlsx)'),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: isExcelSelected
-                      ? Colors.white
+                      ? AppColors.surface
                       : AppColors.background,
                   foregroundColor: isExcelSelected
                       ? AppColors.primary
@@ -195,7 +195,7 @@ class _CourseStatsScreenState extends ConsumerState<CourseStatsScreen> {
                 label: const Text('CSV'),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: !isExcelSelected
-                      ? Colors.white
+                      ? AppColors.surface
                       : AppColors.background,
                   foregroundColor: !isExcelSelected
                       ? AppColors.primary
@@ -266,7 +266,7 @@ class _CourseStatsScreenState extends ConsumerState<CourseStatsScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
+                  Text(
                     'CURSO SELECCIONADO',
                     style: TextStyle(
                       fontSize: 10,
@@ -357,16 +357,13 @@ class _CourseStatsScreenState extends ConsumerState<CourseStatsScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text(
+                  Text(
                     'Asistencia por sesión',
                     style: TextStyle(fontWeight: FontWeight.bold),
                   ),
                   Text(
                     'Últimas ${lastSessions.length}',
-                    style: const TextStyle(
-                      color: AppColors.primary,
-                      fontSize: 12,
-                    ),
+                    style: TextStyle(color: AppColors.primary, fontSize: 12),
                   ),
                 ],
               ),
@@ -396,7 +393,7 @@ class _CourseStatsScreenState extends ConsumerState<CourseStatsScreen> {
           ),
           child: Column(
             children: [
-              const Row(
+              Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(

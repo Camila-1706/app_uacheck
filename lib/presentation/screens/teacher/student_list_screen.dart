@@ -350,7 +350,7 @@ class _StudentListScreenState extends ConsumerState<StudentListScreen> {
                     horizontal: 16.0,
                     vertical: 12.0,
                   ),
-                  decoration: const BoxDecoration(
+                  decoration: BoxDecoration(
                     color: AppColors.background,
                     borderRadius: BorderRadius.only(
                       topLeft: Radius.circular(16),
@@ -379,7 +379,7 @@ class _StudentListScreenState extends ConsumerState<StudentListScreen> {
                     ],
                   ),
                 ),
-                const Divider(height: 1, color: AppColors.border),
+                Divider(height: 1, color: AppColors.border),
                 for (final student in students) ...[
                   StudentListRow(
                     name: student.name.isEmpty ? 'Sin nombre' : student.name,
@@ -389,7 +389,7 @@ class _StudentListScreenState extends ConsumerState<StudentListScreen> {
                     onEdit: () => _showStudentDialog(studentToEdit: student),
                     onDelete: () => _deleteStudent(student),
                   ),
-                  const Divider(height: 1, color: AppColors.border),
+                  Divider(height: 1, color: AppColors.border),
                 ],
               ],
             ),

@@ -21,8 +21,8 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: const BoxDecoration(
-        color: Colors.white,
+      decoration: BoxDecoration(
+        color: AppColors.surface,
         border: Border(bottom: BorderSide(color: AppColors.border)),
       ),
       child: SafeArea(
@@ -35,19 +35,24 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
               children: [
                 if (showBackButton)
                   IconButton(
-                    icon: const Icon(
-                      Icons.chevron_left,
-                      color: AppColors.primary,
-                    ),
+                    icon: Icon(Icons.chevron_left, color: AppColors.primary),
                     onPressed:
                         onBackTap ??
                         () {
                           if (context.canPop()) context.pop();
                         },
                   ),
-                Image.asset('assets/images/logo_icon.png', height: 30),
+                // En modo oscuro el logo queda en una placa blanca, como un ícono
+                Container(
+                  padding: const EdgeInsets.all(3),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Image.asset('assets/images/logo_icon.png', height: 26),
+                ),
                 const SizedBox(width: 8),
-                const Text(
+                Text(
                   'UACheck',
                   style: TextStyle(
                     color: AppColors.primary,
@@ -61,7 +66,7 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
                     child: Text(
                       title!,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: AppColors.textDark,
                         fontSize: 14,
                         fontWeight: FontWeight.bold,

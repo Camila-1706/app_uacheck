@@ -17,9 +17,7 @@ class CustomBottomNavigation extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
-        border: const Border(
-          top: BorderSide(color: AppColors.border, width: 1),
-        ),
+        border: Border(top: BorderSide(color: AppColors.border, width: 1)),
       ),
       child: SafeArea(
         child: Padding(
@@ -47,8 +45,9 @@ class CustomBottomNavigation extends StatelessWidget {
                 icon: isTeacher
                     ? Icons.bar_chart_outlined
                     : Icons.calendar_today_outlined,
-                selectedIcon:
-                    isTeacher ? Icons.bar_chart : Icons.calendar_today,
+                selectedIcon: isTeacher
+                    ? Icons.bar_chart
+                    : Icons.calendar_today,
                 label: isTeacher ? 'Estadísticas' : 'Historial',
               ),
               _buildNav(

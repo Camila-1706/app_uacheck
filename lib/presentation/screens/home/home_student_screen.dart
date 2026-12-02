@@ -407,7 +407,7 @@ class HomeStudentScreen extends ConsumerWidget {
                     ? 'Escanear QR de la clase'
                     : 'El registro abrirá al iniciar la clase',
                 textAlign: TextAlign.center,
-                style: const TextStyle(
+                style: TextStyle(
                   color: AppColors.textDark,
                   fontWeight: FontWeight.bold,
                   fontSize: 13,
