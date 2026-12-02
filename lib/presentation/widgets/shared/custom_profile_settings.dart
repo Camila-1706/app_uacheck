@@ -5,6 +5,7 @@ class CustomProfileSettings extends StatelessWidget {
   final bool isDarkMode;
   final ValueChanged<bool>? onDarkModeChanged;
   final VoidCallback? onClearCache;
+  final String cacheSizeText;
   final VoidCallback? onHelp;
   final VoidCallback? onLogout;
 
@@ -14,7 +15,8 @@ class CustomProfileSettings extends StatelessWidget {
     this.onDarkModeChanged,
     this.onClearCache,
     this.onHelp,
-    this.onLogout,
+    this.onLogout, 
+    this.cacheSizeText = '',
   });
 
   @override
@@ -43,7 +45,7 @@ class CustomProfileSettings extends StatelessWidget {
             context: context,
             icon: Icons.delete_outline,
             title: 'Borrar caché',
-            subtitle: '18,4 MB',
+            subtitle: cacheSizeText,
             trailing: const Icon(
               Icons.chevron_right,
               color: AppColors.textMuted,

@@ -4,32 +4,41 @@ import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:app_uacheck_1/presentation/providers/providers.dart';
 
+import '../../../config/helpers/cache_helper.dart';
+import '../../../config/helpers/context_extensions.dart';
+
 class ProfileDialogs {
-  static void showClearCacheDialog(BuildContext context) {
-    showDialog(
+  static Future<void> showClearCacheDialog(
+    BuildContext context,
+    WidgetRef ref,
+  ) async {
+    final confirmed = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (dialogContext) => AlertDialog(
         title: const Text('Borrar caché'),
         content: const Text(
-          'Se liberarán 18,4 MB de datos temporales. ¿Deseas continuar?',
+          'Se borrarán los archivos temporales, como los reportes que ya '
+          'exportaste. Tus datos de asistencia no se tocan.',
         ),
         actions: [
           TextButton(
-            onPressed: () => context.pop(),
+            onPressed: () => Navigator.of(dialogContext).pop(false),
             child: const Text('Cancelar'),
           ),
           FilledButton(
-            onPressed: () {
-              context.pop();
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Caché eliminada correctamente')),
-              );
-            },
+            onPressed: () => Navigator.of(dialogContext).pop(true),
             child: const Text('Borrar'),
           ),
         ],
       ),
     );
+
+    if (confirmed != true) return;
+
+    await CacheHelper.clearCache();
+    ref.invalidate(cacheSizeProvider); // vuelve a calcular el tamaño
+
+    if (context.mounted) context.showMessage('Caché eliminada');
   }
 
   static void showHelpSheet(BuildContext context) {
@@ -52,7 +61,7 @@ class ProfileDialogs {
             ListTile(
               leading: Icon(Icons.email_outlined, color: AppColors.primary),
               title: const Text('Correo de soporte'),
-              subtitle: const Text('soporte.uacheck@uniamazonia.edu.co'),
+              subtitle: const Text('uacheck1@gmail.com'),
             ),
             ListTile(
               leading: Icon(Icons.qr_code_scanner, color: AppColors.primary),

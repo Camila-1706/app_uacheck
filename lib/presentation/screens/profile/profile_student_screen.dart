@@ -7,6 +7,8 @@ import 'package:flutter/material.dart';
 import 'package:app_uacheck_1/presentation/providers/providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../config/helpers/cache_helper.dart';
+
 class ProfileStudentScreen extends ConsumerWidget {
   const ProfileStudentScreen({super.key});
 
@@ -189,6 +191,18 @@ class ProfileStudentScreen extends ConsumerWidget {
 
                 const SizedBox(height: 18),
                 CustomProfileSettings(
+                  isDarkMode: ref.watch(darkModeProvider),
+                  onDarkModeChanged: (value) =>
+                      ref.read(darkModeProvider.notifier).setDarkMode(value),
+                  cacheSizeText: ref
+                      .watch(cacheSizeProvider)
+                      .maybeWhen(
+                        data: (bytes) => CacheHelper.formatSize(bytes),
+                        orElse: () => 'Calculando...',
+                      ),
+                  onClearCache: () =>
+                      ProfileDialogs.showClearCacheDialog(context, ref),
+                  onHelp: () => ProfileDialogs.showHelpSheet(context),
                   onLogout: () => ProfileDialogs.showLogoutDialog(context),
                 ),
               ],
