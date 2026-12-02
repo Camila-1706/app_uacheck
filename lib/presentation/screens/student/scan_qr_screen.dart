@@ -12,6 +12,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
+import '../../../config/helpers/bluetooth_helper.dart';
+
 class ScanQrScreen extends ConsumerStatefulWidget {
   const ScanQrScreen({super.key});
 
@@ -111,9 +113,16 @@ class _ScanQrScreenState extends ConsumerState<ScanQrScreen> {
       // 2. Ubicación actual del estudiante
       final position = await LocationHelper.getCurrentPosition();
       if (!mounted) return;
+      // 3. Si el docente emite Bluetooth, se busca su señal
+      String? bluetoothCode;
+      if (qrData.usesBluetooth) {
+        setState(() => _statusText = 'Buscando el Bluetooth del docente...');
+        bluetoothCode = await BluetoothHelper.findTeacherCode(qrData.sessionId);
+        if (!mounted) return;
+      }
       setState(() => _statusText = 'Registrando asistencia...');
 
-      // 3. El servidor valida todo y devuelve 'present' o 'late'
+      // 4. El servidor valida todo y devuelve 'present' o 'late'
       final status = await ref
           .read(sessionRepositoryProvider)
           .markAttendanceByQr(
@@ -121,6 +130,7 @@ class _ScanQrScreenState extends ConsumerState<ScanQrScreen> {
             token: qrData.token,
             latitude: position.latitude,
             longitude: position.longitude,
+            bluetoothCode: bluetoothCode,
           );
       if (!mounted) return;
 

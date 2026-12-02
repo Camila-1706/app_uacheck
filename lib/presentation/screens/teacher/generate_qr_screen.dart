@@ -16,6 +16,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
+import '../../../config/helpers/bluetooth_helper.dart';
+
 class GenerateQrScreen extends ConsumerStatefulWidget {
   final String sessionId;
 
@@ -30,7 +32,8 @@ class _GenerateQrScreenState extends ConsumerState<GenerateQrScreen> {
   static const _refreshRecordsSeconds = 5; // cada cuánto se recarga la lista
 
   Timer? _timer;
-  String? _qrData;
+  String? _qrToken;
+  bool? _bluetoothActive; // null mientras se revisa el Bluetooth
   String? _errorMessage;
   int _secondsLeft = _rotationSeconds;
   int _secondsSinceRefresh = 0;
@@ -41,13 +44,57 @@ class _GenerateQrScreenState extends ConsumerState<GenerateQrScreen> {
   void initState() {
     super.initState();
     _rotateToken();
+    _startBluetooth();
     _timer = Timer.periodic(const Duration(seconds: 1), (_) => _onTick());
   }
 
   @override
   void dispose() {
     _timer?.cancel();
+    BluetoothHelper.stopBroadcast();
     super.dispose();
+  }
+
+  // Texto del QR; lleva una marca cuando el Bluetooth está activo
+  String? get _qrData {
+    if (_qrToken == null) return null;
+    return QrHelper.buildSessionQr(
+      widget.sessionId,
+      _qrToken!,
+      usesBluetooth: _bluetoothActive == true,
+    );
+  }
+
+  // Emite la señal Bluetooth de la sesión. Si el celular no puede,
+  // la sesión sigue funcionando solo con QR y GPS.
+  Future<void> _startBluetooth() async {
+    final sessionRepository = ref.read(sessionRepositoryProvider);
+    var bluetoothActive = false;
+
+    try {
+      if (await BluetoothHelper.canBroadcast()) {
+        final bluetoothCode = await sessionRepository.setSessionBluetooth(
+          widget.sessionId,
+          enabled: true,
+        );
+        bluetoothActive = await BluetoothHelper.startBroadcast(
+          widget.sessionId,
+          bluetoothCode!,
+        );
+      }
+
+      // Si no se pudo emitir, se apaga en el servidor para no bloquear a los estudiantes
+      if (!bluetoothActive) {
+        await sessionRepository.setSessionBluetooth(
+          widget.sessionId,
+          enabled: false,
+        );
+      }
+    } catch (e) {
+      debugPrint('Error activando Bluetooth: $e');
+    }
+
+    if (mounted) setState(() => _bluetoothActive = bluetoothActive);
   }
 
   // Se ejecuta cada segundo
@@ -77,7 +124,7 @@ class _GenerateQrScreenState extends ConsumerState<GenerateQrScreen> {
       if (!mounted) return;
 
       setState(() {
-        _qrData = QrHelper.buildSessionQr(widget.sessionId, token);
+        _qrToken = token;
         _secondsLeft = _rotationSeconds;
         _errorMessage = null;
       });
@@ -129,6 +176,35 @@ class _GenerateQrScreenState extends ConsumerState<GenerateQrScreen> {
     } finally {
       if (mounted) setState(() => _ending = false);
     }
+  }
+
+  Widget _buildBluetoothStatus() {
+    final String statusText;
+    final Color statusColor;
+
+    if (_bluetoothActive == null) {
+      statusText = 'Activando Bluetooth...';
+      statusColor = AppColors.textMuted;
+    } else if (_bluetoothActive!) {
+      statusText = 'Bluetooth activo: deja esta pantalla abierta';
+      statusColor = AppColors.success;
+    } else {
+      statusText = 'Sin Bluetooth: la asistencia se valida solo con QR y GPS';
+      statusColor = AppColors.warning;
+    }
+
+    return Row(
+      children: [
+        Icon(Icons.bluetooth, size: 16, color: statusColor),
+        const SizedBox(width: 6),
+        Expanded(
+          child: Text(
+            statusText,
+            style: TextStyle(color: statusColor, fontSize: 12),
+          ),
+        ),
+      ],
+    );
   }
 
   @override
@@ -225,6 +301,8 @@ class _GenerateQrScreenState extends ConsumerState<GenerateQrScreen> {
                     minHeight: 6,
                   ),
                 ),
+                const SizedBox(height: 8),
+                _buildBluetoothStatus(),
                 const SizedBox(height: 12),
 
                 Center(
