@@ -7,6 +7,7 @@ import 'package:app_uacheck_1/presentation/providers/providers.dart';
 import 'package:app_uacheck_1/presentation/widgets/shared/custom_app_bar.dart';
 import 'package:app_uacheck_1/presentation/widgets/shared/custom_bottom_navigation.dart';
 import 'package:flutter/material.dart';
+import 'package:app_uacheck_1/presentation/widgets/shared/scanner_error_view.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
@@ -205,6 +206,8 @@ class _ScanQrScreenState extends ConsumerState<ScanQrScreen> {
                         child: MobileScanner(
                           controller: _scannerController,
                           onDetect: _onDetect,
+                          errorBuilder: (context, error) =>
+                              ScannerErrorView(error: error),
                         ),
                       ),
                       Padding(

@@ -19,6 +19,11 @@ class SupabaseAuthDatasource implements AuthDatasource {
     } on PostgrestException catch (e) {
       debugPrint('Error leyendo perfil: ${e.code} - ${e.message}');
       throw AppException(_dbMessage(e));
+    } catch (e) {
+      debugPrint('Error de red leyendo perfil: $e');
+      throw const AppException(
+        'No se pudo conectar. Revisa tu internet e intenta de nuevo.',
+      );
     }
 
     if (row == null) {

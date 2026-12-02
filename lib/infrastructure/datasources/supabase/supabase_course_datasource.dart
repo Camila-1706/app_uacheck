@@ -36,6 +36,11 @@ class SupabaseCourseDatasource implements CourseDatasource {
     } on PostgrestException catch (e) {
       debugPrint('Error leyendo materias: ${e.code} - ${e.message}');
       throw AppException(_dbMessage(e));
+    } catch (e) {
+      debugPrint('Error de red en materias: $e');
+      throw const AppException(
+        'No se pudo conectar. Revisa tu internet e intenta de nuevo.',
+      );
     }
   }
 
@@ -69,6 +74,11 @@ class SupabaseCourseDatasource implements CourseDatasource {
     } on PostgrestException catch (e) {
       debugPrint('Error creando materia: ${e.code} - ${e.message}');
       throw AppException(_dbMessage(e));
+    } catch (e) {
+      debugPrint('Error de red en materias: $e');
+      throw const AppException(
+        'No se pudo conectar. Revisa tu internet e intenta de nuevo.',
+      );
     }
   }
 

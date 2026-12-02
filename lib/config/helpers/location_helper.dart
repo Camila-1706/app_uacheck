@@ -22,6 +22,7 @@ class LocationHelper {
       );
     }
     if (permission == LocationPermission.deniedForever) {
+      await Geolocator.openAppSettings();
       throw const AppException(
         'El permiso de ubicación está bloqueado. Actívalo en los ajustes del celular.',
       );

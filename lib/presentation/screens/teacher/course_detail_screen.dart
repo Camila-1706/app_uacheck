@@ -27,8 +27,18 @@ class CourseDetailScreen extends ConsumerWidget {
       body: SafeArea(
         child: coursesAsync.when(
           loading: () => const Center(child: CircularProgressIndicator()),
-          error: (error, _) =>
-              Center(child: Text(AppException.messageOf(error))),
+          error: (error, _) => Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(AppException.messageOf(error)),
+                TextButton(
+                  onPressed: () => ref.invalidate(teacherCoursesProvider),
+                  child: const Text('Reintentar'),
+                ),
+              ],
+            ),
+          ),
           data: (courses) {
             // Busco la materia que corresponde al id de la ruta
             final matches = courses.where((course) => course.id == courseId);

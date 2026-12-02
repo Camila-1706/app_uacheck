@@ -11,6 +11,7 @@ class AppColors {
   static const darkSurface = Color(0xFF18221C);
 
   static const textMuted = Color(0xFF6B7A72);
+  static const textDark = Color(0xFF1C2B23);
   static const border = Color(0xFFE2E8E4);
 
   static const danger = Color(0xFFD64545);

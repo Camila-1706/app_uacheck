@@ -20,48 +20,58 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      child: Container(
-        padding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-        decoration: BoxDecoration(border: Border.all(color: AppColors.success)),
-        child: Row(
-          children: [
-            if (showBackButton)
-              IconButton(
-                icon: Icon(
-                  Icons.chevron_left,
-                  color: Theme.of(context).colorScheme.primary,
+    return Container(
+      decoration: const BoxDecoration(
+        color: Colors.white,
+        border: Border(bottom: BorderSide(color: AppColors.border)),
+      ),
+      child: SafeArea(
+        bottom: false,
+        child: SizedBox(
+          height: kToolbarHeight,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: Row(
+              children: [
+                if (showBackButton)
+                  IconButton(
+                    icon: const Icon(
+                      Icons.chevron_left,
+                      color: AppColors.primary,
+                    ),
+                    onPressed:
+                        onBackTap ??
+                        () {
+                          if (context.canPop()) context.pop();
+                        },
+                  ),
+                Image.asset('assets/images/logo_icon.png', height: 30),
+                const SizedBox(width: 8),
+                const Text(
+                  'UACheck',
+                  style: TextStyle(
+                    color: AppColors.primary,
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
-                onPressed:
-                    onBackTap ??
-                    () {
-                      if (context.canPop()) {
-                        context.pop();
-                      }
-                    },
-              ),
-
-            Image.asset('assets/images/logo_icon.png', width: 50, height: 50),
-            Text(
-              'UaCheck',
-              style: TextStyle(
-                color: Theme.of(context).colorScheme.primary,
-                fontSize: 13,
-                fontWeight: FontWeight.w500,
-              ),
+                const Spacer(),
+                if (title != null && title!.isNotEmpty)
+                  Flexible(
+                    child: Text(
+                      title!,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: AppColors.textDark,
+                        fontSize: 14,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                if (trailing != null) ...[const SizedBox(width: 8), trailing!],
+              ],
             ),
-            Spacer(flex: 1),
-            if (title != null && title!.isNotEmpty)
-              Text(
-                title!,
-                style: TextStyle(
-                  color: Colors.black,
-                  fontSize: 13,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            if (trailing != null) trailing!,
-          ],
+          ),
         ),
       ),
     );
