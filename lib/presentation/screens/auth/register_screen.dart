@@ -6,6 +6,7 @@ import 'package:app_uacheck_1/config/theme/app_colors.dart';
 import 'package:app_uacheck_1/domain/entities/user.dart';
 import 'package:app_uacheck_1/presentation/providers/providers.dart';
 import 'package:app_uacheck_1/presentation/widgets/shared/custom_app_bar.dart';
+import 'package:app_uacheck_1/config/helpers/validators.dart';
 
 class RegisterScreen extends ConsumerStatefulWidget {
   const RegisterScreen({super.key});
@@ -111,12 +112,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                           const SizedBox(height: 8.0),
                           TextFormField(
                             controller: _fullNameController,
-                            validator: (value) =>
-                                (value == null || value.trim().isEmpty)
-                                ? 'Ingresa tu nombre completo'
-                                : null,
+                            validator: Validators.fullName,
                             decoration: InputDecoration(
-                              hintText: 'Valentina Rodríguez Mora',
+                              hintText: 'Alan Brito Delgado',
                               hintStyle: const TextStyle(
                                 color: AppColors.textMuted,
                               ),
@@ -164,10 +162,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                           TextFormField(
                             controller: _codeController,
                             keyboardType: TextInputType.number,
-                            validator: (value) =>
-                                (value == null || value.trim().isEmpty)
-                                ? 'Ingresa tu código institucional'
-                                : null,
+                            validator: Validators.userCode,
                             decoration: InputDecoration(
                               hintText: '20231248017',
                               hintStyle: const TextStyle(
@@ -217,12 +212,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                           TextFormField(
                             controller: _emailController,
                             keyboardType: TextInputType.emailAddress,
-                            validator: (value) =>
-                                (value == null || value.trim().isEmpty)
-                                ? 'Ingresa tu correo institucional'
-                                : null,
+                            validator: Validators.institutionalEmail,
                             decoration: InputDecoration(
-                              hintText: 'v.rodriguez@uniamazonia.edu.co',
+                              hintText: 'a.brito@udla.edu.co',
                               hintStyle: const TextStyle(
                                 color: AppColors.textMuted,
                               ),
@@ -270,10 +262,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                           TextFormField(
                             controller: _passwordController,
                             obscureText: true,
-                            validator: (value) =>
-                                (value == null || value.length < 6)
-                                ? 'La contraseña debe tener al menos 6 caracteres'
-                                : null,
+                            validator: Validators.newPassword,
                             decoration: InputDecoration(
                               hintText: '••••••••••',
                               hintStyle: const TextStyle(

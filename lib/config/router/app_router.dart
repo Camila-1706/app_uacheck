@@ -25,7 +25,6 @@ import '../../presentation/screens/student/student_card_screen.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
   final refresh = ValueNotifier<int>(0);
-  const publicRoutes = ['/welcome', '/login', '/register', '/forgot-password'];
 
   ref.listen(authProvider, (_, _) => refresh.value++);
   ref.onDispose(refresh.dispose);
@@ -37,7 +36,12 @@ final routerProvider = Provider<GoRouter>((ref) {
       final user = ref.read(authProvider).user;
       final location = state.matchedLocation;
 
-      const publicRoutes = ['/welcome', '/login', '/register'];
+      const publicRoutes = [
+        '/welcome',
+        '/login',
+        '/register',
+        '/forgot-password',
+      ];
       final isPublic = publicRoutes.contains(location);
 
       if (user == null) return isPublic ? null : '/welcome';
