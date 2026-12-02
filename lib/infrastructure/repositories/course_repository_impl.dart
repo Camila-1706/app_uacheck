@@ -5,6 +5,7 @@ import 'package:app_uacheck_1/domain/entities/imported_student.dart';
 import '../../config/helpers/app_exception.dart';
 import '../../config/helpers/validators.dart';
 import '../../domain/datasources/course_datasource.dart';
+import '../../domain/entities/class_time.dart';
 import '../../domain/entities/course.dart';
 import '../../domain/repositories/course_repository.dart';
 
@@ -21,25 +22,27 @@ class CourseRepositoryImpl implements CourseRepository {
     required String code,
     required String groupName,
     required String classroom,
-    required List<int> days,
-    required String startTime,
-    required String endTime,
+    required List<ClassTime> schedule,
   }) async {
-    if (days.isEmpty) {
+    if (schedule.isEmpty) {
       throw const AppException('Selecciona al menos un día de clase.');
     }
 
-    final rangeError = Validators.timeRange(startTime, endTime);
-    if (rangeError != null) throw AppException(rangeError);
+    // Cada día debe tener su hora de inicio antes que la de fin
+    for (final classTime in schedule) {
+      final rangeError = Validators.timeRange(
+        classTime.startTime,
+        classTime.endTime,
+      );
+      if (rangeError != null) throw AppException(rangeError);
+    }
 
     return datasource.createCourse(
       name: name,
       code: code,
       groupName: groupName,
       classroom: classroom,
-      days: days,
-      startTime: startTime,
-      endTime: endTime,
+      schedule: schedule,
     );
   }
 

@@ -2,6 +2,7 @@ import 'package:app_uacheck_1/config/helpers/app_exception.dart';
 import 'package:app_uacheck_1/config/helpers/context_extensions.dart';
 import 'package:app_uacheck_1/config/helpers/validators.dart';
 import 'package:app_uacheck_1/config/theme/app_colors.dart';
+import 'package:app_uacheck_1/domain/entities/class_time.dart';
 import 'package:app_uacheck_1/presentation/providers/providers.dart';
 import 'package:app_uacheck_1/presentation/widgets/shared/custom_app_bar.dart';
 import 'package:app_uacheck_1/presentation/widgets/shared/custom_button.dart';
@@ -27,10 +28,11 @@ class _AddCourseScreenState extends ConsumerState<AddCourseScreen> {
   final _codeController = TextEditingController();
   final _groupController = TextEditingController();
   final _classroomController = TextEditingController();
-  final _startController = TextEditingController();
-  final _endController = TextEditingController();
 
   final Set<int> _selectedDays = {};
+  // Hora de inicio y fin de cada día seleccionado. Ej: {3: '14:00', 5: '09:00'}
+  final Map<int, String> _startTimes = {};
+  final Map<int, String> _endTimes = {};
 
   static const _dayLabels = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
 
@@ -43,12 +45,11 @@ class _AddCourseScreenState extends ConsumerState<AddCourseScreen> {
     _codeController.dispose();
     _groupController.dispose();
     _classroomController.dispose();
-    _startController.dispose();
-    _endController.dispose();
     super.dispose();
   }
 
-  Future<void> _pickTime(TextEditingController controller) async {
+  // Guarda la hora elegida en el mapa (de inicio o de fin) para ese día
+  Future<void> _pickTime(Map<int, String> times, int day) async {
     final picked = await showTimePicker(
       context: context,
       initialTime: const TimeOfDay(hour: 8, minute: 0),
@@ -57,7 +58,29 @@ class _AddCourseScreenState extends ConsumerState<AddCourseScreen> {
 
     final hour = picked.hour.toString().padLeft(2, '0');
     final minute = picked.minute.toString().padLeft(2, '0');
-    controller.text = '$hour:$minute';
+    setState(() => times[day] = '$hour:$minute');
+  }
+
+  void _toggleDay(int day, bool selected) {
+    setState(() {
+      if (selected) {
+        // El día nuevo copia el horario de otro día ya elegido (se puede cambiar)
+        if (_selectedDays.isNotEmpty) {
+          final otherDay = _selectedDays.first;
+          if (_startTimes[otherDay] != null) {
+            _startTimes[day] = _startTimes[otherDay]!;
+          }
+          if (_endTimes[otherDay] != null) {
+            _endTimes[day] = _endTimes[otherDay]!;
+          }
+        }
+        _selectedDays.add(day);
+      } else {
+        _selectedDays.remove(day);
+        _startTimes.remove(day);
+        _endTimes.remove(day);
+      }
+    });
   }
 
   Future<void> _pickCsv() async {
@@ -81,20 +104,36 @@ class _AddCourseScreenState extends ConsumerState<AddCourseScreen> {
       return;
     }
 
+    final days = _selectedDays.toList()..sort();
+    for (final day in days) {
+      if (_startTimes[day] == null || _endTimes[day] == null) {
+        context.showMessage(
+          'Elige la hora de inicio y de fin de cada día',
+          error: true,
+        );
+        return;
+      }
+    }
+
     setState(() => _saving = true);
 
     try {
       final repo = ref.read(courseRepositoryProvider);
-      final days = _selectedDays.toList()..sort();
+      final schedule = [
+        for (final day in days)
+          ClassTime(
+            day: day,
+            startTime: _startTimes[day]!,
+            endTime: _endTimes[day]!,
+          ),
+      ];
 
       final courseId = await repo.createCourse(
         name: _nameController.text,
         code: _codeController.text,
         groupName: _groupController.text,
         classroom: _classroomController.text,
-        days: days,
-        startTime: _startController.text,
-        endTime: _endController.text,
+        schedule: schedule,
       );
 
       var message = 'Materia guardada';
@@ -127,6 +166,38 @@ class _AddCourseScreenState extends ConsumerState<AddCourseScreen> {
     }
   }
 
+  Widget _buildDayTimeRow(int day) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 10),
+      child: Row(
+        children: [
+          SizedBox(
+            width: 44,
+            child: Text(
+              _dayLabels[day - 1],
+              style: const TextStyle(fontWeight: FontWeight.bold),
+            ),
+          ),
+          Expanded(
+            child: OutlinedButton.icon(
+              icon: const Icon(Icons.access_time, size: 18),
+              label: Text(_startTimes[day] ?? 'Inicio'),
+              onPressed: () => _pickTime(_startTimes, day),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: OutlinedButton.icon(
+              icon: const Icon(Icons.access_time_filled, size: 18),
+              label: Text(_endTimes[day] ?? 'Fin'),
+              onPressed: () => _pickTime(_endTimes, day),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -146,36 +217,6 @@ class _AddCourseScreenState extends ConsumerState<AddCourseScreen> {
                     hintText: 'Nombre de la materia',
                     prefixIcon: Icons.menu_book_outlined,
                     validator: (v) => Validators.required(v, 'El nombre'),
-                  ),
-
-                  const SizedBox(height: 14),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(
-                        child: CustomTextField(
-                          controller: _startController,
-                          label: 'Hora Inicio',
-                          hintText: '08:00',
-                          prefixIcon: Icons.access_time,
-                          readOnly: true,
-                          onTap: () => _pickTime(_startController),
-                          validator: (v) => Validators.required(v, 'La hora'),
-                        ),
-                      ),
-                      const SizedBox(width: 16),
-                      Expanded(
-                        child: CustomTextField(
-                          controller: _endController,
-                          label: 'Hora fin',
-                          hintText: '09:30',
-                          prefixIcon: Icons.access_time,
-                          readOnly: true,
-                          onTap: () => _pickTime(_endController),
-                          validator: (v) => Validators.required(v, 'La hora'),
-                        ),
-                      ),
-                    ],
                   ),
 
                   const SizedBox(height: 14),
@@ -230,18 +271,14 @@ class _AddCourseScreenState extends ConsumerState<AddCourseScreen> {
                           label: Text(_dayLabels[i]),
                           // El día número es i + 1 (lunes = 1)
                           selected: _selectedDays.contains(i + 1),
-                          onSelected: (selected) {
-                            setState(() {
-                              if (selected) {
-                                _selectedDays.add(i + 1);
-                              } else {
-                                _selectedDays.remove(i + 1);
-                              }
-                            });
-                          },
+                          onSelected: (selected) => _toggleDay(i + 1, selected),
                         ),
                     ],
                   ),
+
+                  // Un renglón de horas por cada día elegido, en orden
+                  for (final day in _selectedDays.toList()..sort())
+                    _buildDayTimeRow(day),
 
                   const SizedBox(height: 24),
                   Row(

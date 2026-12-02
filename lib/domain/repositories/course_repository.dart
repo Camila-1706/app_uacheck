@@ -2,6 +2,7 @@ import 'package:app_uacheck_1/domain/entities/enroll_result.dart';
 import 'package:app_uacheck_1/domain/entities/enrolled_student.dart';
 import 'package:app_uacheck_1/domain/entities/imported_student.dart';
 
+import '../entities/class_time.dart';
 import '../entities/course.dart';
 
 // Reglas de negocio de las materias.
@@ -15,9 +16,7 @@ abstract class CourseRepository {
     required String code,
     required String groupName,
     required String classroom,
-    required List<int> days,
-    required String startTime,
-    required String endTime,
+    required List<ClassTime> schedule,
   });
 
   Future<EnrollResult> enrollStudents({

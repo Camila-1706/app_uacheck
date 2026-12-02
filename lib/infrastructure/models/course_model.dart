@@ -6,8 +6,8 @@ class CourseModel {
   final String groupName;
   final String classroom;
   final List<int> days;
-  final String startTime;
-  final String endTime;
+  final List<String> startTimes;
+  final List<String> endTimes;
   final int studentsCount;
   final String teacherName;
 
@@ -19,8 +19,8 @@ class CourseModel {
     required this.groupName,
     required this.classroom,
     required this.days,
-    required this.startTime,
-    required this.endTime,
+    required this.startTimes,
+    required this.endTimes,
     required this.studentsCount,
     this.teacherName = '',
   });
@@ -46,8 +46,8 @@ class CourseModel {
       groupName: map['group_name'] as String,
       classroom: map['classroom'] as String? ?? '',
       days: List<int>.from(map['days'] as List),
-      startTime: map['start_time'] as String,
-      endTime: map['end_time'] as String,
+      startTimes: List<String>.from(map['start_times'] as List),
+      endTimes: List<String>.from(map['end_times'] as List),
       studentsCount: count,
       teacherName: teacherName,
     );

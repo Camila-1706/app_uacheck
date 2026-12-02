@@ -6,6 +6,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../config/helpers/app_exception.dart';
 import '../../../domain/datasources/course_datasource.dart';
+import '../../../domain/entities/class_time.dart';
 import '../../../domain/entities/course.dart';
 import '../../mappers/course_mapper.dart';
 import '../../models/course_model.dart';
@@ -50,9 +51,7 @@ class SupabaseCourseDatasource implements CourseDatasource {
     required String code,
     required String groupName,
     required String classroom,
-    required List<int> days,
-    required String startTime,
-    required String endTime,
+    required List<ClassTime> schedule,
   }) async {
     try {
       final row = await _client
@@ -63,9 +62,14 @@ class SupabaseCourseDatasource implements CourseDatasource {
             'code': code.trim(),
             'group_name': groupName.trim(),
             'classroom': classroom.trim(),
-            'days': days,
-            'start_time': startTime,
-            'end_time': endTime,
+            // Tres listas en el mismo orden: el día i va de startTimes[i] a endTimes[i]
+            'days': schedule.map((classTime) => classTime.day).toList(),
+            'start_times': schedule
+                .map((classTime) => classTime.startTime)
+                .toList(),
+            'end_times': schedule
+                .map((classTime) => classTime.endTime)
+                .toList(),
           })
           .select('id')
           .single();
@@ -164,7 +168,7 @@ class SupabaseCourseDatasource implements CourseDatasource {
       final rows = await _client
           .from('courses')
           .select('*, users!teacher_id(full_name)')
-          .order('start_time');
+          .order('name');
 
       return rows
           .map((row) => CourseMapper.toEntity(CourseModel.fromMap(row)))

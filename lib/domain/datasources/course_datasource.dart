@@ -1,5 +1,6 @@
 import 'package:app_uacheck_1/domain/entities/enrolled_student.dart';
 
+import '../entities/class_time.dart';
 import '../entities/course.dart';
 import '../entities/enroll_result.dart';
 import '../entities/imported_student.dart';
@@ -14,9 +15,7 @@ abstract class CourseDatasource {
     required String code,
     required String groupName,
     required String classroom,
-    required List<int> days,
-    required String startTime,
-    required String endTime,
+    required List<ClassTime> schedule,
   });
 
   Future<EnrollResult> enrollStudents({

@@ -82,9 +82,7 @@ class StudentCoursesScreen extends ConsumerWidget {
     final todayText =
         '${_dayNames[now.weekday - 1]}, ${now.day} ${_monthNames[now.month - 1]}';
 
-    final todayCourses = courses
-        .where((course) => course.isOnDay(now.weekday))
-        .toList();
+    final todayCourses = Course.forToday(courses, now);
     final featuredCourse = _pickFeaturedCourse(todayCourses, now);
     final otherTodayCourses = todayCourses
         .where((course) => course.id != featuredCourse?.id)
