@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../config/helpers/cache_helper.dart';
+import '../../widgets/shared/user_photo.dart';
 
 class ProfileTeacherScreen extends ConsumerWidget {
   const ProfileTeacherScreen({super.key});
@@ -57,11 +58,12 @@ class ProfileTeacherScreen extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      CircleAvatar(
-                        radius: 42,
-                        backgroundColor: AppColors.successSoft,
-                        child: Icon(Icons.person, size: 40),
+                      UserPhoto(
+                        photoUrl: user.photoUrl,
+                        onTap: () =>
+                            ProfileDialogs.showChangePhotoSheet(context, ref),
                       ),
+                      const SizedBox(height: 10),
                       Text(
                         user.fullName,
                         textAlign: TextAlign.center,

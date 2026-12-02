@@ -268,4 +268,45 @@ class SupabaseAuthDatasource implements AuthDatasource {
       throw AppException(_authMessage(e.message));
     }
   }
+
+  @override
+  Future<void> updatePhoto(Uint8List imageBytes) async {
+    final authUser = _client.auth.currentUser;
+    if (authUser == null) {
+      throw const AppException('Tu sesión expiró. Inicia sesión de nuevo.');
+    }
+
+    // Cada usuario tiene un solo archivo: <su id>.jpg (si ya existe, se reemplaza)
+    final filePath = '${authUser.id}.jpg';
+
+    try {
+      await _client.storage
+          .from('avatars')
+          .uploadBinary(
+            filePath,
+            imageBytes,
+            fileOptions: const FileOptions(
+              upsert: true,
+              contentType: 'image/jpeg',
+            ),
+          );
+
+      // El ?v= cambia en cada subida para que el celular no muestre la foto vieja
+      final publicUrl = _client.storage.from('avatars').getPublicUrl(filePath);
+      final photoUrl = '$publicUrl?v=${DateTime.now().millisecondsSinceEpoch}';
+
+      await _client.rpc('set_my_photo', params: {'p_url': photoUrl});
+    } on StorageException catch (e) {
+      debugPrint('Error subiendo foto: ${e.statusCode} - ${e.message}');
+      throw const AppException('No se pudo subir la foto. Intenta de nuevo.');
+    } on PostgrestException catch (e) {
+      debugPrint('Error guardando foto: ${e.code} - ${e.message}');
+      throw AppException(_dbMessage(e));
+    } catch (e) {
+      debugPrint('Error de red subiendo foto: $e');
+      throw const AppException(
+        'No se pudo conectar. Revisa tu internet e intenta de nuevo.',
+      );
+    }
+  }
 }

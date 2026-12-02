@@ -9,6 +9,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
+import '../../widgets/shared/user_photo.dart';
+
 class StudentCardScreen extends ConsumerStatefulWidget {
   const StudentCardScreen({super.key});
 
@@ -99,6 +101,9 @@ class _StudentCardScreenState extends ConsumerState<StudentCardScreen> {
               ),
               child: Column(
                 children: [
+                  // La foto le sirve al docente para confirmar quién muestra el QR
+                  UserPhoto(photoUrl: user.photoUrl, radius: 44),
+                  const SizedBox(height: 12),
                   Text(
                     user.fullName,
                     textAlign: TextAlign.center,

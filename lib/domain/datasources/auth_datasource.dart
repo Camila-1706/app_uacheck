@@ -1,5 +1,7 @@
 import '../entities/user.dart';
 
+import 'dart:typed_data';
+
 abstract class AuthDatasource {
   Future<AppUser> login(String email, String password);
 
@@ -29,4 +31,7 @@ abstract class AuthDatasource {
   });
 
   Future<void> resendRegistrationCode(String email);
+
+  // Sube la foto de perfil del usuario con sesión iniciada
+  Future<void> updatePhoto(Uint8List imageBytes);
 }

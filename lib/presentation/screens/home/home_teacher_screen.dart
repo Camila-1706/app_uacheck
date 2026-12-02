@@ -29,7 +29,10 @@ class HomeTeacherScreen extends ConsumerWidget {
         trailing: CircleAvatar(
           backgroundColor: AppColors.primary,
           foregroundColor: Colors.white,
-          child: Text(user.initials),
+          backgroundImage: user.photoUrl.isEmpty
+              ? null
+              : NetworkImage(user.photoUrl),
+          child: user.photoUrl.isEmpty ? Text(user.initials) : null,
         ),
       ),
       body: SingleChildScrollView(

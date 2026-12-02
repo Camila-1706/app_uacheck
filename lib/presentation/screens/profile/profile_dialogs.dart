@@ -3,9 +3,12 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:app_uacheck_1/presentation/providers/providers.dart';
+import 'package:image_picker/image_picker.dart';
 
+import '../../../config/helpers/app_exception.dart';
 import '../../../config/helpers/cache_helper.dart';
 import '../../../config/helpers/context_extensions.dart';
+import '../../../config/helpers/photo_helper.dart';
 
 class ProfileDialogs {
   static Future<void> showClearCacheDialog(
@@ -39,6 +42,46 @@ class ProfileDialogs {
     ref.invalidate(cacheSizeProvider); // vuelve a calcular el tamaño
 
     if (context.mounted) context.showMessage('Caché eliminada');
+  }
+
+  static Future<void> showChangePhotoSheet(
+    BuildContext context,
+    WidgetRef ref,
+  ) async {
+    final source = await showModalBottomSheet<ImageSource>(
+      context: context,
+      builder: (sheetContext) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.photo_camera_outlined),
+              title: const Text('Tomar foto'),
+              onTap: () => Navigator.of(sheetContext).pop(ImageSource.camera),
+            ),
+            ListTile(
+              leading: const Icon(Icons.photo_library_outlined),
+              title: const Text('Elegir de la galería'),
+              onTap: () => Navigator.of(sheetContext).pop(ImageSource.gallery),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (source == null) return;
+
+    try {
+      final imageBytes = await PhotoHelper.pickPhoto(source);
+      if (imageBytes == null) return; // canceló
+
+      if (context.mounted) context.showMessage('Subiendo foto...');
+      await ref.read(authProvider.notifier).updatePhoto(imageBytes);
+      if (context.mounted) context.showMessage('Foto actualizada');
+    } catch (e) {
+      if (context.mounted) {
+        context.showMessage(AppException.messageOf(e), error: true);
+      }
+    }
   }
 
   static void showHelpSheet(BuildContext context) {

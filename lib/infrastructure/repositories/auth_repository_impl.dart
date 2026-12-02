@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import '../../config/helpers/app_exception.dart';
 import '../../config/helpers/validators.dart';
 import '../../domain/datasources/auth_datasource.dart';
@@ -89,5 +91,13 @@ class AuthRepositoryImpl implements AuthRepository {
       code: code,
       newPassword: newPassword,
     );
+  }
+
+  @override
+  Future<void> updatePhoto(Uint8List imageBytes) {
+    if (imageBytes.length > 2 * 1024 * 1024) {
+      throw const AppException('La foto es muy pesada (máximo 2 MB).');
+    }
+    return datasource.updatePhoto(imageBytes);
   }
 }

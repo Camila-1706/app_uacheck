@@ -8,6 +8,7 @@ import 'package:app_uacheck_1/presentation/providers/providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../config/helpers/cache_helper.dart';
+import '../../widgets/shared/user_photo.dart';
 
 class ProfileStudentScreen extends ConsumerWidget {
   const ProfileStudentScreen({super.key});
@@ -48,21 +49,12 @@ class ProfileStudentScreen extends ConsumerWidget {
                         color: AppColors.primaryDark,
                         child: Row(
                           children: [
-                            Container(
-                              width: 64,
-                              height: 76,
-                              decoration: BoxDecoration(
-                                color: Colors.white.withValues(alpha: 0.2),
-                                borderRadius: BorderRadius.circular(12),
-                                border: Border.all(
-                                  color: Colors.white,
-                                  width: 1.5,
-                                ),
-                              ),
-                              child: const Icon(
-                                Icons.person,
-                                color: Colors.white,
-                                size: 38,
+                            UserPhoto(
+                              photoUrl: user.photoUrl,
+                              radius: 36,
+                              onTap: () => ProfileDialogs.showChangePhotoSheet(
+                                context,
+                                ref,
                               ),
                             ),
                             const SizedBox(width: 16),

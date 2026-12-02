@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../config/helpers/app_exception.dart';
@@ -83,6 +85,13 @@ class AuthNotifier extends StateNotifier<AuthState> {
 
   Future<void> resendRegistrationCode(String email) async {
     await _repo.resendRegistrationCode(email);
+  }
+
+  // Sube la foto y vuelve a leer el perfil para que todas las pantallas la muestren
+  Future<void> updatePhoto(Uint8List imageBytes) async {
+    await _repo.updatePhoto(imageBytes);
+    final user = await _repo.getCurrentUser();
+    state = AuthState(user: user);
   }
 
   Future<void> logout() async {

@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import '../entities/user.dart';
 
 /// Reglas de negocio de autenticación.
@@ -28,4 +30,6 @@ abstract class AuthRepository {
   });
 
   Future<void> resendRegistrationCode(String email);
+  // Sube la foto de perfil del usuario con sesión iniciada
+  Future<void> updatePhoto(Uint8List imageBytes);
 }
