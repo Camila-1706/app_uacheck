@@ -13,6 +13,12 @@ abstract class SessionRepository {
 
   Future<String> rotateToken(String sessionId);
 
+  // Activa (devuelve el código que se emite) o desactiva el Bluetooth de la sesión
+  Future<String?> setSessionBluetooth(
+    String sessionId, {
+    required bool enabled,
+  });
+
   Future<void> endSession(String sessionId);
 
   Future<AttendanceSession> getSession(String sessionId);
@@ -25,6 +31,7 @@ abstract class SessionRepository {
     required String token,
     required double latitude,
     required double longitude,
+    String? bluetoothCode, // null si no se buscó o no se encontró la señal
   });
 
   Future<String> createStudentQrToken();

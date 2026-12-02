@@ -36,6 +36,11 @@ class SessionRepositoryImpl implements SessionRepository {
       datasource.rotateToken(sessionId);
 
   @override
+  Future<String?> setSessionBluetooth(
+    String sessionId, {
+    required bool enabled,
+  }) => datasource.setSessionBluetooth(sessionId, enabled: enabled);
+  @override
   Future<void> endSession(String sessionId) => datasource.endSession(sessionId);
 
   @override
@@ -52,11 +57,13 @@ class SessionRepositoryImpl implements SessionRepository {
     required String token,
     required double latitude,
     required double longitude,
+    String? bluetoothCode,
   }) => datasource.markAttendanceByQr(
     sessionId: sessionId,
     token: token,
     latitude: latitude,
     longitude: longitude,
+    bluetoothCode: bluetoothCode,
   );
 
   @override

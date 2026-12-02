@@ -48,6 +48,22 @@ class SupabaseSessionDatasource implements SessionDatasource {
   }
 
   @override
+  Future<String?> setSessionBluetooth(
+    String sessionId, {
+    required bool enabled,
+  }) async {
+    try {
+      final bluetoothCode = await _client.rpc(
+        'set_session_bluetooth',
+        params: {'p_session_id': sessionId, 'p_enabled': enabled},
+      );
+      return bluetoothCode as String?;
+    } catch (e) {
+      throw _toAppException(e);
+    }
+  }
+
+  @override
   Future<void> endSession(String sessionId) async {
     try {
       await _client.rpc('end_session', params: {'p_session_id': sessionId});
@@ -148,6 +164,7 @@ class SupabaseSessionDatasource implements SessionDatasource {
     required String token,
     required double latitude,
     required double longitude,
+    String? bluetoothCode,
   }) async {
     try {
       final status = await _client.rpc(
@@ -157,6 +174,7 @@ class SupabaseSessionDatasource implements SessionDatasource {
           'p_token': token,
           'p_latitude': latitude,
           'p_longitude': longitude,
+          'p_bluetooth_code': bluetoothCode,
         },
       );
       return status as String;
