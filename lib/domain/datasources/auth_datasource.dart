@@ -3,7 +3,7 @@ import '../entities/user.dart';
 abstract class AuthDatasource {
   Future<AppUser> login(String email, String password);
 
-  Future<AppUser> register({
+  Future<void> register({
     required String fullName,
     required String code,
     required String email,
@@ -22,4 +22,11 @@ abstract class AuthDatasource {
     required String code,
     required String newPassword,
   });
+
+  Future<AppUser> verifyRegistrationCode({
+    required String email,
+    required String code,
+  });
+
+  Future<void> resendRegistrationCode(String email);
 }

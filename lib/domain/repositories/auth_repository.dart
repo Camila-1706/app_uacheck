@@ -5,7 +5,7 @@ abstract class AuthRepository {
   /// Inicia sesión y verifica que la cuenta pertenezca al rol elegido.
   Future<AppUser> login(String email, String password, UserRole role);
 
-  Future<AppUser> register({
+  Future<void> register({
     required String fullName,
     required String code,
     required String email,
@@ -21,4 +21,11 @@ abstract class AuthRepository {
     required String code,
     required String newPassword,
   });
+
+  Future<AppUser> verifyRegistrationCode({
+    required String email,
+    required String code,
+  });
+
+  Future<void> resendRegistrationCode(String email);
 }

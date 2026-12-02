@@ -48,16 +48,23 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
           role: selectedRole,
         );
 
-    if (!success && mounted) {
-      final errorMessage =
-          ref.read(authProvider).error ?? 'Error al registrarse';
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(errorMessage),
-          backgroundColor: Colors.redAccent,
-        ),
+    if (!mounted) return;
+
+    if (success) {
+      final email = _emailController.text.trim().toLowerCase();
+      context.push(
+        Uri(
+          path: '/verify-email',
+          queryParameters: {'email': email},
+        ).toString(),
       );
+      return;
     }
+
+    final errorMessage = ref.read(authProvider).error ?? 'Error al registrarse';
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(errorMessage), backgroundColor: Colors.redAccent),
+    );
   }
 
   @override

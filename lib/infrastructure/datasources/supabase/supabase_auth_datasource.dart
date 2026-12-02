@@ -21,8 +21,12 @@ class SupabaseAuthDatasource implements AuthDatasource {
       throw AppException(_dbMessage(e));
     }
 
-    // Si no hay fila, la cuenta existe en Supabase pero sin perfil
     if (row == null) {
+      // Verificó el correo pero el perfil no alcanzó a guardarse: se crea ahora
+      final authUser = _client.auth.currentUser;
+      if (authUser != null && authUser.userMetadata?['code'] != null) {
+        return _createProfile(authUser);
+      }
       await _client.auth.signOut();
       throw const AppException('No se encontró el perfil de tu cuenta.');
     }
@@ -51,59 +55,65 @@ class SupabaseAuthDatasource implements AuthDatasource {
   }
 
   @override
-  Future<AppUser> register({
+  Future<void> register({
     required String fullName,
     required String code,
     required String email,
     required String password,
     required UserRole role,
   }) async {
+    String roleText = 'student';
+    if (role == UserRole.teacher) roleText = 'teacher';
+
     try {
-      final response = await _client.auth.signUp(
-        email: email.trim(),
-        password: password,
-      );
-
-      final authUser = response.user;
-
-      if (authUser == null || response.session == null) {
-        throw const AppException(
-          'Cuenta creada. Confirma tu correo y luego inicia sesión.',
-        );
-      }
-
-      String roleText = 'student';
-      String program = 'Programa por definir';
-      if (role == UserRole.teacher) {
-        roleText = 'teacher';
-        program = 'Facultad por definir';
-      }
-
-      final model = UserModel(
-        id: authUser.id,
-        fullName: fullName.trim(),
-        code: code.trim(),
+      // Los datos del perfil se guardan en la cuenta hasta que verifique el código
+      await _client.auth.signUp(
         email: email.trim().toLowerCase(),
-        role: roleText,
-        program: program,
-        campus: 'Florencia',
+        password: password,
+        data: {
+          'full_name': fullName.trim(),
+          'code': code.trim(),
+          'role': roleText,
+        },
       );
-
-      final data = model.toMap();
-      data['id'] = authUser.id;
-
-      try {
-        await _client.from('users').insert(data);
-      } on PostgrestException catch (e) {
-        debugPrint('Error guardando perfil: ${e.code} - ${e.message}');
-        await _client.auth.signOut();
-        throw AppException(_dbMessage(e));
-      }
-
-      return UserMapper.toEntity(model);
     } on AuthException catch (e) {
       throw AppException(_authMessage(e.message));
     }
+  }
+
+  // Crea la fila en users con los datos que se guardaron al registrarse
+  Future<AppUser> _createProfile(User authUser) async {
+    final metadata = authUser.userMetadata ?? {};
+
+    String roleText = 'student';
+    String program = 'Programa por definir';
+    if (metadata['role'] == 'teacher') {
+      roleText = 'teacher';
+      program = 'Facultad por definir';
+    }
+
+    final model = UserModel(
+      id: authUser.id,
+      fullName: (metadata['full_name'] ?? '') as String,
+      code: (metadata['code'] ?? '') as String,
+      email: (authUser.email ?? '').toLowerCase(),
+      role: roleText,
+      program: program,
+      campus: 'Florencia',
+    );
+
+    final data = model.toMap();
+    data['id'] = authUser.id;
+
+    try {
+      await _client.from('users').insert(data);
+    } on PostgrestException catch (e) {
+      debugPrint('Error guardando perfil: ${e.code} - ${e.message}');
+      await _client.auth.signOut();
+      throw AppException(_dbMessage(e));
+    }
+
+    return UserMapper.toEntity(model);
   }
 
   @override
@@ -196,6 +206,42 @@ class SupabaseAuthDatasource implements AuthDatasource {
       throw AppException(_authMessage(e.message));
     } finally {
       await _client.auth.signOut();
+    }
+  }
+
+  @override
+  Future<AppUser> verifyRegistrationCode({
+    required String email,
+    required String code,
+  }) async {
+    try {
+      final response = await _client.auth.verifyOTP(
+        email: email.trim().toLowerCase(),
+        token: code.trim(),
+        type: OtpType.email,
+      );
+
+      final authUser = response.user;
+      if (authUser == null) {
+        throw const AppException('No se pudo verificar el código.');
+      }
+
+      // Como aún no tiene fila en users, _loadProfile la crea
+      return await _loadProfile(authUser.id);
+    } on AuthException catch (e) {
+      throw AppException(_authMessage(e.message));
+    }
+  }
+
+  @override
+  Future<void> resendRegistrationCode(String email) async {
+    try {
+      await _client.auth.resend(
+        type: OtpType.signup,
+        email: email.trim().toLowerCase(),
+      );
+    } on AuthException catch (e) {
+      throw AppException(_authMessage(e.message));
     }
   }
 }

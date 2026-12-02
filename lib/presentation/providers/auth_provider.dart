@@ -41,6 +41,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
     }
   }
 
+  // Ya no inicia sesión: crea la cuenta y envía el código al correo
   Future<bool> register({
     required String fullName,
     required String code,
@@ -50,19 +51,38 @@ class AuthNotifier extends StateNotifier<AuthState> {
   }) async {
     state = const AuthState(loading: true);
     try {
-      final user = await _repo.register(
+      await _repo.register(
         fullName: fullName,
         code: code,
         email: email,
         password: password,
         role: role,
       );
+      state = const AuthState();
+      return true;
+    } catch (e) {
+      state = AuthState(error: AppException.messageOf(e));
+      return false;
+    }
+  }
+
+  Future<bool> verifyRegistrationCode({
+    required String email,
+    required String code,
+  }) async {
+    state = const AuthState(loading: true);
+    try {
+      final user = await _repo.verifyRegistrationCode(email: email, code: code);
       state = AuthState(user: user);
       return true;
     } catch (e) {
       state = AuthState(error: AppException.messageOf(e));
       return false;
     }
+  }
+
+  Future<void> resendRegistrationCode(String email) async {
+    await _repo.resendRegistrationCode(email);
   }
 
   Future<void> logout() async {

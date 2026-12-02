@@ -15,6 +15,9 @@ import 'package:app_uacheck_1/presentation/screens/teacher/generate_qr_screen.da
 import 'package:app_uacheck_1/presentation/screens/teacher/live_session_screen.dart';
 import 'package:app_uacheck_1/presentation/screens/teacher/student_list_screen.dart';
 import 'package:app_uacheck_1/presentation/screens/teacher/teacher_courses_screen.dart';
+
+import '../../presentation/screens/auth/verify_email_screen.dart';
+
 import 'package:go_router/go_router.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -41,6 +44,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         '/login',
         '/register',
         '/forgot-password',
+        '/verify-email',
       ];
       final isPublic = publicRoutes.contains(location);
 
@@ -74,7 +78,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/forgot-password',
         builder: (context, state) => const ForgotPasswordScreen(),
       ),
-
+      GoRoute(
+        path: '/verify-email',
+        builder: (context, state) =>
+            VerifyEmailScreen(email: state.uri.queryParameters['email'] ?? ''),
+      ),
       //DOCENTE
       GoRoute(
         path: '/teacher/home',

@@ -23,13 +23,21 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
-  Future<AppUser> register({
+  Future<void> register({
     required String fullName,
     required String code,
     required String email,
     required String password,
     required UserRole role,
   }) {
+    // Las mismas reglas del formulario, por si llegan datos sin validar
+    final error =
+        Validators.fullName(fullName) ??
+        Validators.userCode(code) ??
+        Validators.institutionalEmail(email) ??
+        Validators.newPassword(password);
+    if (error != null) throw AppException(error);
+
     return datasource.register(
       fullName: fullName,
       code: code,
@@ -38,6 +46,21 @@ class AuthRepositoryImpl implements AuthRepository {
       role: role,
     );
   }
+
+  @override
+  Future<AppUser> verifyRegistrationCode({
+    required String email,
+    required String code,
+  }) {
+    if (!RegExp(r'^[0-9]{6,10}$').hasMatch(code.trim())) {
+      throw const AppException('Escribe el código que llegó a tu correo.');
+    }
+    return datasource.verifyRegistrationCode(email: email, code: code);
+  }
+
+  @override
+  Future<void> resendRegistrationCode(String email) =>
+      datasource.resendRegistrationCode(email);
 
   @override
   Future<AppUser?> getCurrentUser() => datasource.getCurrentUser();
