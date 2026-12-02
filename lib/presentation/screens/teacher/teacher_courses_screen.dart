@@ -27,7 +27,7 @@ class _TeacherCoursesScreenState extends ConsumerState<TeacherCoursesScreen> {
     final coursesAsync = ref.watch(teacherCoursesProvider);
 
     return Scaffold(
-      appBar: const CustomAppBar(title: 'UACheck'),
+      appBar: const CustomAppBar(title: 'Clases'),
       body: SafeArea(
         child: SingleChildScrollView(
           child: Padding(
@@ -78,7 +78,7 @@ class _TeacherCoursesScreenState extends ConsumerState<TeacherCoursesScreen> {
                       ),
                     ),
                     GestureDetector(
-                      onTap: () {},
+                      onTap: () => context.push('/teacher/calendar'),
                       child: Text(
                         'Ver calendario',
                         style: TextStyle(

@@ -311,15 +311,17 @@ class _GenerateQrScreenState extends ConsumerState<GenerateQrScreen> {
           ),
         ),
       ),
-      bottomNavigationBar: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 24.0),
-        child: CustomButton(
-          icon: Icons.rectangle_outlined,
-          text: 'Finalizar sesión',
-          backgroundColor: AppColors.danger,
-          foregroundColor: Colors.white,
-          isLoading: _ending,
-          onPressed: _ending ? null : _endSession,
+      bottomNavigationBar: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 24.0),
+          child: CustomButton(
+            icon: Icons.rectangle_outlined,
+            text: 'Finalizar sesión',
+            backgroundColor: AppColors.danger,
+            foregroundColor: Colors.white,
+            isLoading: _ending,
+            onPressed: _ending ? null : _endSession,
+          ),
         ),
       ),
     );

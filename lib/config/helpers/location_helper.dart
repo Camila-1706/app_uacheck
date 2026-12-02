@@ -9,6 +9,7 @@ class LocationHelper {
   static Future<Position> getCurrentPosition() async {
     final serviceEnabled = await Geolocator.isLocationServiceEnabled();
     if (!serviceEnabled) {
+      await Geolocator.openLocationSettings();
       throw const AppException('Activa el GPS de tu celular para continuar.');
     }
 

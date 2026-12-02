@@ -31,9 +31,7 @@ class ProfileTeacherScreen extends ConsumerWidget {
       weeklyClasses += course.days.length;
     }
 
-    final roleLabel = user.program.isEmpty
-        ? 'DOCENTE'
-        : 'DOCENTE · ${user.program.toUpperCase()}';
+    const roleLabel = 'DOCENTE';
 
     return Scaffold(
       appBar: const CustomAppBar(title: 'Mi perfil'),
@@ -127,7 +125,7 @@ class ProfileTeacherScreen extends ConsumerWidget {
                   ),
                 ),
                 const SizedBox(height: 12),
-                                CustomProfileSettings(
+                CustomProfileSettings(
                   isDarkMode: ref.watch(darkModeProvider),
                   onDarkModeChanged: (value) =>
                       ref.read(darkModeProvider.notifier).setDarkMode(value),

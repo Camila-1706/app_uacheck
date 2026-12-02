@@ -27,6 +27,11 @@ class DateHelper {
     return '${_dayNames[now.weekday - 1]}, ${now.day} de ${_monthNames[now.month - 1]}';
   }
 
+  // 'viernes 4 de diciembre'
+  static String longDate(DateTime date) {
+    return '${_dayNames[date.weekday - 1]} ${date.day} de ${_monthNames[date.month - 1]}';
+  }
+
   static String greeting(DateTime now) {
     if (now.hour < 12) return 'Buenos días';
     if (now.hour < 19) return 'Buenas tardes';

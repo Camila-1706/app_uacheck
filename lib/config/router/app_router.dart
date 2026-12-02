@@ -25,6 +25,7 @@ import 'package:app_uacheck_1/presentation/providers/providers.dart';
 
 import '../../presentation/screens/auth/forgot_password_screen.dart';
 import '../../presentation/screens/student/student_card_screen.dart';
+import '../../presentation/screens/teacher/teacher_calendar_screen.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
   final refresh = ValueNotifier<int>(0);
@@ -91,6 +92,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/teacher/courses',
         builder: (context, state) => const TeacherCoursesScreen(),
+      ),
+      GoRoute(
+        path: '/teacher/calendar',
+        builder: (context, state) => const TeacherCalendarScreen(),
       ),
       GoRoute(
         path: '/teacher/add-course',

@@ -183,7 +183,9 @@ class SupabaseAuthDatasource implements AuthDatasource {
     if (t.contains('already registered')) {
       return 'Ya existe una cuenta con ese correo.';
     }
-    if (t.contains('not confirmed')) return 'Primero confirma tu correo.';
+    if (t.contains('not confirmed')) {
+      return 'Tu correo no está verificado. Regístrate otra vez con el mismo correo para recibir un código nuevo.';
+    }
     if (t.contains('rate limit') || t.contains('too many')) {
       return 'Demasiados intentos. Espera un momento.';
     }

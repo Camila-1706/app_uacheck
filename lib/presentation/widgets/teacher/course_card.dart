@@ -24,8 +24,9 @@ class CourseCard extends StatelessWidget {
     return Container(
       padding: EdgeInsets.all(15.0),
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.onPrimary,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(13.0),
+        border: Border.all(color: AppColors.border),
       ),
       child: Column(
         children: [
@@ -35,8 +36,8 @@ class CourseCard extends StatelessWidget {
                 padding: EdgeInsets.all(8.0),
                 decoration: BoxDecoration(
                   color: AppColors.primaryOnDark,
-                  borderRadius: BorderRadius.circular(8.0)
-                  ),
+                  borderRadius: BorderRadius.circular(8.0),
+                ),
                 child: Icon(Icons.menu_book_rounded),
               ),
               SizedBox(width: 12),
@@ -44,31 +45,34 @@ class CourseCard extends StatelessWidget {
                 child: Column(
                   children: [
                     Text(title, style: TextStyle(fontWeight: FontWeight.bold)),
-                    Text(code, style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold)),
+                    Text(
+                      code,
+                      style: TextStyle(
+                        color: AppColors.primary,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
                   ],
                 ),
               ),
               Icon(Icons.chevron_right, color: AppColors.textMuted),
             ],
           ),
-          SizedBox(height: 12,),
-          Row(children: [
-            Row(children: [
-              Icon(Icons.watch_later_outlined, ),
-              Text(schedule),
-            ],),
-            Spacer(flex: 1,),
-            Row(children: [
-              Icon(Icons.home_outlined),
-              Text(classroom),
-            ],),
-            Spacer(flex: 1,),
-            Row(children: [
-              Icon((Icons.person_outline)),
-              Text('$studentsCount')
-            ],)
-
-          ],)
+          SizedBox(height: 12),
+          Row(
+            children: [
+              Row(children: [Icon(Icons.watch_later_outlined), Text(schedule)]),
+              Spacer(flex: 1),
+              Row(children: [Icon(Icons.home_outlined), Text(classroom)]),
+              Spacer(flex: 1),
+              Row(
+                children: [
+                  Icon((Icons.person_outline)),
+                  Text('$studentsCount'),
+                ],
+              ),
+            ],
+          ),
         ],
       ),
     );

@@ -16,6 +16,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
+import '../../widgets/shared/scanner_error_view.dart';
+
 class LiveSessionScreen extends ConsumerStatefulWidget {
   final String sessionId;
 
@@ -236,6 +238,8 @@ class _LiveSessionScreenState extends ConsumerState<LiveSessionScreen> {
                       child: MobileScanner(
                         controller: _scannerController,
                         onDetect: _onDetect,
+                        errorBuilder: (context, error) =>
+                            ScannerErrorView(error: error),
                       ),
                     ),
                     Positioned(
@@ -351,15 +355,17 @@ class _LiveSessionScreenState extends ConsumerState<LiveSessionScreen> {
           ),
         ),
       ),
-      bottomNavigationBar: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 24.0),
-        child: CustomButton(
-          text: 'Finalizar sesión',
-          icon: Icons.crop_square,
-          backgroundColor: AppColors.danger,
-          foregroundColor: Colors.white,
-          isLoading: _ending,
-          onPressed: _ending ? null : _endSession,
+      bottomNavigationBar: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 24.0),
+          child: CustomButton(
+            text: 'Finalizar sesión',
+            icon: Icons.crop_square,
+            backgroundColor: AppColors.danger,
+            foregroundColor: Colors.white,
+            isLoading: _ending,
+            onPressed: _ending ? null : _endSession,
+          ),
         ),
       ),
     );

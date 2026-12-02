@@ -27,8 +27,8 @@ class HomeTeacherScreen extends ConsumerWidget {
     return Scaffold(
       appBar: CustomAppBar(
         trailing: CircleAvatar(
-          backgroundColor: AppColors.primaryOnDark,
-          foregroundColor: AppColors.primary,
+          backgroundColor: AppColors.primary,
+          foregroundColor: Colors.white,
           child: Text(user.initials),
         ),
       ),
