@@ -8,6 +8,8 @@ import 'package:app_uacheck_1/presentation/providers/providers.dart';
 import 'package:app_uacheck_1/presentation/widgets/shared/custom_app_bar.dart';
 import 'package:app_uacheck_1/config/helpers/validators.dart';
 
+import '../../../config/helpers/context_extensions.dart';
+
 class RegisterScreen extends ConsumerStatefulWidget {
   const RegisterScreen({super.key});
 
@@ -62,9 +64,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     }
 
     final errorMessage = ref.read(authProvider).error ?? 'Error al registrarse';
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(errorMessage), backgroundColor: Colors.redAccent),
-    );
+    context.showMessage(errorMessage, error: true);
   }
 
   @override
@@ -89,7 +89,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                       style: TextStyle(
                         fontSize: 24.0,
                         fontWeight: FontWeight.bold,
-                        color: Colors.black87,
+                        color: AppColors.textDark,
                       ),
                     ),
                     const SizedBox(height: 6.0),
@@ -113,7 +113,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                             style: TextStyle(
                               fontWeight: FontWeight.w600,
                               fontSize: 14.0,
-                              color: Colors.black87,
+                              color: AppColors.textDark,
                             ),
                           ),
                           const SizedBox(height: 8.0),
@@ -162,7 +162,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                             style: TextStyle(
                               fontWeight: FontWeight.w600,
                               fontSize: 14.0,
-                              color: Colors.black87,
+                              color: AppColors.textDark,
                             ),
                           ),
                           const SizedBox(height: 8.0),
@@ -212,7 +212,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                             style: TextStyle(
                               fontWeight: FontWeight.w600,
                               fontSize: 14.0,
-                              color: Colors.black87,
+                              color: AppColors.textDark,
                             ),
                           ),
                           const SizedBox(height: 8.0),
@@ -262,7 +262,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                             style: TextStyle(
                               fontWeight: FontWeight.w600,
                               fontSize: 14.0,
-                              color: Colors.black87,
+                              color: AppColors.textDark,
                             ),
                           ),
                           const SizedBox(height: 8.0),

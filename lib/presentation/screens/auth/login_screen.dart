@@ -6,6 +6,8 @@ import 'package:app_uacheck_1/config/theme/app_colors.dart';
 import 'package:app_uacheck_1/presentation/providers/providers.dart';
 import 'package:app_uacheck_1/presentation/widgets/shared/custom_app_bar.dart';
 
+import '../../../config/helpers/context_extensions.dart';
+
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
 
@@ -46,12 +48,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     if (!success && mounted) {
       final errorMessage =
           ref.read(authProvider).error ?? 'Error al iniciar sesión';
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(errorMessage),
-          backgroundColor: Colors.redAccent,
-        ),
-      );
+      context.showMessage(errorMessage, error: true);
     }
   }
 
@@ -99,7 +96,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       style: TextStyle(
                         fontSize: 24.0,
                         fontWeight: FontWeight.bold,
-                        color: Colors.black87,
+                        color: AppColors.textDark,
                       ),
                     ),
 
@@ -127,7 +124,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             style: TextStyle(
                               fontWeight: FontWeight.w600,
                               fontSize: 14.0,
-                              color: Colors.black87,
+                              color: AppColors.textDark,
                             ),
                           ),
                           const SizedBox(height: 8.0),
@@ -183,7 +180,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             style: TextStyle(
                               fontWeight: FontWeight.w600,
                               fontSize: 14.0,
-                              color: Colors.black87,
+                              color: AppColors.textDark,
                             ),
                           ),
                           const SizedBox(height: 8.0),

@@ -408,7 +408,7 @@ class HomeStudentScreen extends ConsumerWidget {
                     : 'El registro abrirá al iniciar la clase',
                 textAlign: TextAlign.center,
                 style: const TextStyle(
-                  color: Colors.black87,
+                  color: AppColors.textDark,
                   fontWeight: FontWeight.bold,
                   fontSize: 13,
                 ),
