@@ -274,6 +274,21 @@ class CourseDetailScreen extends ConsumerWidget {
               onTap: () => context.push('/teacher/stats?courseId=$courseId'),
             ),
 
+            QuickActionTile(
+              title: 'Editar materia',
+              subtitle: 'Nombre, grupo, aula u horario',
+              icon: Icons.edit_outlined,
+              onTap: () =>
+                  context.push('/teacher/course/$courseId/edit', extra: course),
+            ),
+
+            QuickActionTile(
+              title: 'Eliminar materia',
+              subtitle: 'Borra la materia y su historial',
+              icon: Icons.delete_outline,
+              onTap: () => _confirmDelete(context, ref, course),
+            ),
+
             const SizedBox(height: 12),
             _buildLastSessionCard(context, ref),
           ],

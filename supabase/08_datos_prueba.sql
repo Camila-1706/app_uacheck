@@ -1,8 +1,24 @@
--- 1. Borrar los datos de prueba anteriores
+-- =========================================================
+-- DATOS DE PRUEBA (todo inventado; correos terminados en .prueba@udla.edu.co)
+-- Contraseña de todas las cuentas: Prueba2026
+-- Las cuentas se marcan con datos_prueba = true para poder borrarlas.
+-- Se puede correr varias veces. Requiere haber corrido antes el 07.
+-- PARA BORRAR TODO LO DE PRUEBA: corre solo la parte 1.
+-- =========================================================
+
+-- 1. Borrar los datos de prueba anteriores (también los de la versión vieja)
 delete from public.courses
-where teacher_id in (select id from auth.users where email like '%.prueba@udla.edu.co');
-delete from public.users where email like '%.prueba@udla.edu.co';
-delete from auth.users where email like '%.prueba@udla.edu.co';
+where teacher_id in (
+  select id from auth.users
+  where raw_user_meta_data->>'datos_prueba' = 'true' or email like '%.prueba@udla.edu.co'
+);
+delete from public.users
+where id in (
+  select id from auth.users
+  where raw_user_meta_data->>'datos_prueba' = 'true' or email like '%.prueba@udla.edu.co'
+);
+delete from auth.users
+where raw_user_meta_data->>'datos_prueba' = 'true' or email like '%.prueba@udla.edu.co';
 delete from public.allowed_teachers where email like '%.prueba@udla.edu.co';
 
 -- 2. Función temporal para crear una cuenta ya confirmada (sin correo de código)
@@ -21,7 +37,7 @@ begin
     '00000000-0000-0000-0000-000000000000', v_user_id, 'authenticated', 'authenticated',
     p_email, crypt('Prueba2026', gen_salt('bf')), now(),
     '{"provider":"email","providers":["email"]}',
-    jsonb_build_object('full_name', p_full_name, 'code', p_code, 'role', p_role),
+    jsonb_build_object('full_name', p_full_name, 'code', p_code, 'role', p_role, 'datos_prueba', true),
     now(), now(), '', '', '', ''
   );
 
@@ -40,20 +56,38 @@ begin
 end;
 $$;
 
--- 3. Docentes, estudiantes, materias, matrículas y dos clases pasadas
+-- 3. Estudiantes inventados (los correos no existen, no reciben nada)
+-- Pedro Silva queda matriculado pero SIN cuenta, como pasa en la vida real
+create temporary table estudiantes_prueba (
+  codigo text,
+  nombre text,
+  correo text,
+  tiene_cuenta boolean
+);
+
+insert into estudiantes_prueba values
+  ('9990000001', 'Ana María Rojas', 'ana.rojas.prueba@udla.edu.co', true),
+  ('9990000002', 'Luis Felipe Cárdenas', 'luis.cardenas.prueba@udla.edu.co', true),
+  ('9990000003', 'Sofía Muñoz Pardo', 'sofia.munoz.prueba@udla.edu.co', true),
+  ('9990000004', 'Juan Esteban Vargas', 'juan.vargas.prueba@udla.edu.co', true),
+  ('9990000005', 'Valentina Ortiz Leal', 'valentina.ortiz.prueba@udla.edu.co', true),
+  ('9990000006', 'Mateo Castro Díaz', 'mateo.castro.prueba@udla.edu.co', true),
+  ('9990000007', 'Camila Herrera Ruiz', 'camila.herrera.prueba@udla.edu.co', true),
+  ('9990000008', 'Santiago Gil Ramos', 'santiago.gil.prueba@udla.edu.co', true),
+  ('9990000009', 'Isabella Mora Peña', 'isabella.mora.prueba@udla.edu.co', true),
+  ('9990000010', 'Daniel Rincón Soto', 'daniel.rincon.prueba@udla.edu.co', true),
+  ('9990000011', 'Mariana Quintero Gómez', 'mariana.quintero.prueba@udla.edu.co', true),
+  ('9990000012', 'Pedro Silva Arias', 'pedro.silva.prueba@udla.edu.co', false);
+
+-- 4. Docentes, cuentas, materias, matrículas y clases pasadas
 do $$
 declare
   v_teacher1 uuid;
   v_teacher2 uuid;
-  v_student1 uuid;
-  v_student2 uuid;
-  v_student3 uuid;
-  v_student4 uuid;
+  v_student record;
   v_software uuid;
   v_databases uuid;
   v_calculus uuid;
-  v_session1 uuid;
-  v_session2 uuid;
 begin
   -- Los docentes deben estar autorizados antes de crearlos
   insert into public.allowed_teachers (email) values
@@ -63,10 +97,12 @@ begin
   v_teacher1 := public.crear_usuario_prueba('docente1.prueba@udla.edu.co', 'Carlos Pérez', '900001', 'teacher', 'Facultad de Ingeniería');
   v_teacher2 := public.crear_usuario_prueba('docente2.prueba@udla.edu.co', 'Marta Gómez', '900002', 'teacher', 'Facultad de Ciencias Básicas');
 
-  v_student1 := public.crear_usuario_prueba('ana.prueba@udla.edu.co',   'Ana Rojas',     '1117000001', 'student', 'Ingeniería de Sistemas');
-  v_student2 := public.crear_usuario_prueba('luis.prueba@udla.edu.co',  'Luis Cárdenas', '1117000002', 'student', 'Ingeniería de Sistemas');
-  v_student3 := public.crear_usuario_prueba('sofia.prueba@udla.edu.co', 'Sofía Muñoz',   '1117000003', 'student', 'Ingeniería de Sistemas');
-  v_student4 := public.crear_usuario_prueba('juan.prueba@udla.edu.co',  'Juan Vargas',   '1117000004', 'student', 'Ingeniería de Sistemas');
+  -- Una cuenta por estudiante, menos Pedro
+  for v_student in select * from estudiantes_prueba where tiene_cuenta loop
+    perform public.crear_usuario_prueba(
+      v_student.correo, v_student.nombre, v_student.codigo, 'student', 'Ingeniería de Sistemas'
+    );
+  end loop;
 
   -- Miércoles 14:00-16:00 y viernes 09:00-12:00 (horarios distintos por día)
   insert into public.courses (teacher_id, name, code, group_name, classroom, days, start_times, end_times)
@@ -85,39 +121,56 @@ begin
   returning id into v_calculus;
 
   -- Matrículas (como si el docente hubiera subido el CSV)
-  insert into public.enrollments (course_id, student_code, student_name, student_email) values
-    (v_software,  '1117000001', 'Ana Rojas',     'ana.prueba@udla.edu.co'),
-    (v_software,  '1117000002', 'Luis Cárdenas', 'luis.prueba@udla.edu.co'),
-    (v_software,  '1117000003', 'Sofía Muñoz',   'sofia.prueba@udla.edu.co'),
-    (v_software,  '1117000004', 'Juan Vargas',   'juan.prueba@udla.edu.co'),
-    (v_databases, '1117000001', 'Ana Rojas',     'ana.prueba@udla.edu.co'),
-    (v_databases, '1117000003', 'Sofía Muñoz',   'sofia.prueba@udla.edu.co'),
-    (v_calculus,  '1117000002', 'Luis Cárdenas', 'luis.prueba@udla.edu.co'),
-    (v_calculus,  '1117000004', 'Juan Vargas',   'juan.prueba@udla.edu.co'),
-    -- Matriculado pero sin cuenta en la app (como pasa en la realidad)
-    (v_software,  '1117000005', 'Pedro Silva',   'pedro.prueba@udla.edu.co');
+  -- Software: los 12. Bases de Datos: los 8 primeros. Cálculo: del 5 al 12.
+  insert into public.enrollments (course_id, student_code, student_name, student_email)
+  select v_software, codigo, nombre, correo from estudiantes_prueba;
 
-  -- Dos clases ya finalizadas de Software, para ver historial y estadísticas
-  insert into public.sessions (course_id, started_at, ended_at, late_after_minutes)
-  values (v_software, now() - interval '7 days', now() - interval '7 days' + interval '2 hours', 10)
-  returning id into v_session1;
+  insert into public.enrollments (course_id, student_code, student_name, student_email)
+  select v_databases, codigo, nombre, correo from estudiantes_prueba
+  where codigo <= '9990000008';
 
-  insert into public.sessions (course_id, started_at, ended_at, late_after_minutes)
-  values (v_software, now() - interval '5 days', now() - interval '5 days' + interval '3 hours', 10)
-  returning id into v_session2;
+  insert into public.enrollments (course_id, student_code, student_name, student_email)
+  select v_calculus, codigo, nombre, correo from estudiantes_prueba
+  where codigo >= '9990000005';
 
-  -- Quien no tiene fila quedó ausente
-  insert into public.attendances (session_id, student_id, status, marked_at) values
-    (v_session1, v_student1, 'present', now() - interval '7 days' + interval '3 minutes'),
-    (v_session1, v_student2, 'late',    now() - interval '7 days' + interval '20 minutes'),
-    (v_session1, v_student3, 'present', now() - interval '7 days' + interval '5 minutes'),
-    (v_session2, v_student1, 'present', now() - interval '5 days' + interval '2 minutes'),
-    (v_session2, v_student4, 'present', now() - interval '5 days' + interval '4 minutes');
+  -- Clases ya finalizadas: 3 de Software, 2 de Bases de Datos, 1 de Cálculo
+  insert into public.sessions (course_id, started_at, ended_at, late_after_minutes) values
+    (v_software,  now() - interval '9 days', now() - interval '9 days' + interval '2 hours', 10),
+    (v_software,  now() - interval '7 days', now() - interval '7 days' + interval '3 hours', 10),
+    (v_software,  now() - interval '2 days', now() - interval '2 days' + interval '2 hours', 10),
+    (v_databases, now() - interval '8 days', now() - interval '8 days' + interval '2 hours', 10),
+    (v_databases, now() - interval '1 day',  now() - interval '1 day'  + interval '2 hours', 10),
+    (v_calculus,  now() - interval '6 days', now() - interval '6 days' + interval '2 hours', 10);
+
+  -- Asistencias variadas: según el número del estudiante y de la clase,
+  -- unos quedan presentes, otros tarde y otros sin fila (ausentes)
+  insert into public.attendances (session_id, student_id, status, marked_at)
+  select s.id,
+         u.id,
+         case when (lista.numero + clase.numero) % 6 = 1 then 'late' else 'present' end,
+         s.started_at + case when (lista.numero + clase.numero) % 6 = 1
+                             then interval '20 minutes' else interval '4 minutes' end
+  from public.sessions s
+  join (select id, row_number() over (order by started_at) as numero
+        from public.sessions) clase on clase.id = s.id
+  join public.enrollments e on e.course_id = s.course_id
+  join public.users u on u.code = e.student_code
+  join (select codigo, row_number() over (order by codigo) as numero
+        from estudiantes_prueba) lista on lista.codigo = e.student_code
+  where s.course_id in (v_software, v_databases, v_calculus)
+    and (lista.numero + clase.numero) % 6 <> 0;
 end $$;
 
--- 4. La función temporal ya no se necesita
+-- 5. Lo temporal ya no se necesita
 drop function public.crear_usuario_prueba(text, text, text, text, text);
+drop table estudiantes_prueba;
 
--- Para revisar
-select full_name, email, role, code from public.users
-where email like '%.prueba@udla.edu.co' order by role, full_name;
+-- Para revisar: cuentas creadas y matrículas por materia
+select role, count(*) as cuentas from public.users
+where id in (select id from auth.users where raw_user_meta_data->>'datos_prueba' = 'true')
+group by role;
+
+select c.name, count(*) as matriculados
+from public.courses c join public.enrollments e on e.course_id = c.id
+where c.teacher_id in (select id from auth.users where raw_user_meta_data->>'datos_prueba' = 'true')
+group by c.name;
