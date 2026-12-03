@@ -117,25 +117,6 @@ class ProfileStudentScreen extends ConsumerWidget {
                               ],
                             ),
 
-                            const SizedBox(height: 14),
-                            const Text(
-                              'PROGRAMA ACADÉMICO',
-                              style: TextStyle(
-                                color: AppColors.textMuted,
-                                fontSize: 10,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              user.program,
-                              style: TextStyle(
-                                color: Theme.of(context).colorScheme.primary,
-                                fontSize: 15,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-
                             const SizedBox(height: 20),
                             Center(
                               child: Container(

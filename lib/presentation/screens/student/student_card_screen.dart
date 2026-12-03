@@ -118,13 +118,7 @@ class _StudentCardScreenState extends ConsumerState<StudentCardScreen> {
                     'Código ${user.code}',
                     style: const TextStyle(color: AppColors.textMuted),
                   ),
-                  Text(
-                    user.program,
-                    style: const TextStyle(
-                      color: AppColors.textMuted,
-                      fontSize: 12,
-                    ),
-                  ),
+
                   const SizedBox(height: 20),
                   Container(
                     height: 240,
