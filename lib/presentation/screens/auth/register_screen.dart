@@ -9,6 +9,7 @@ import 'package:app_uacheck_1/presentation/widgets/shared/custom_app_bar.dart';
 import 'package:app_uacheck_1/config/helpers/validators.dart';
 
 import '../../../config/helpers/context_extensions.dart';
+import '../../widgets/shared/selected_role_bar.dart';
 
 class RegisterScreen extends ConsumerStatefulWidget {
   const RegisterScreen({super.key});
@@ -85,6 +86,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    const SelectedRoleBar(),
+                    const SizedBox(height: 16.0),
+
                     Text(
                       'Únete a UACheck',
                       style: TextStyle(

@@ -9,7 +9,7 @@ import app_links
 import file_picker_darwin
 import file_selector_macos
 import flutter_ble_peripheral
-import flutter_blue_plus
+import flutter_blue_plus_darwin
 import geolocator_apple
 import mobile_scanner
 import share_plus

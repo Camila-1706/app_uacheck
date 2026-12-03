@@ -148,8 +148,9 @@ class SupabaseSessionDatasource implements SessionDatasource {
   String _message(PostgrestException e) {
     // P0001 = los errores que escribimos en las funciones SQL: ya vienen listos para mostrar
     if (e.code == 'P0001') return e.message;
-    if (e.code == '23505')
+    if (e.code == '23505') {
       return 'Ya registraste tu asistencia en esta sesión.';
+    }
     if (e.code == '42501') return 'No tienes permiso para esta operación.';
     // PGRST202 / 42883 = la función no existe en Supabase
     if (e.code == 'PGRST202' || e.code == '42883') {
