@@ -19,6 +19,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   final _formKey = GlobalKey<FormState>();
+  bool _hidePassword = true;
 
   @override
   void dispose() {
@@ -182,7 +183,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           const SizedBox(height: 8.0),
                           TextFormField(
                             controller: _passwordController,
-                            obscureText: true,
+                            obscureText: _hidePassword,
                             validator: (value) {
                               if (value == null || value.isEmpty) {
                                 return 'Ingresa tu contraseña';
@@ -198,9 +199,16 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                 Icons.lock_outline,
                                 color: AppColors.textMuted,
                               ),
-                              suffixIcon: const Icon(
-                                Icons.visibility_off_outlined,
-                                color: AppColors.textMuted,
+                              suffixIcon: IconButton(
+                                icon: Icon(
+                                  _hidePassword
+                                      ? Icons.visibility_off_outlined
+                                      : Icons.visibility_outlined,
+                                  color: AppColors.textMuted,
+                                ),
+                                onPressed: () => setState(
+                                  () => _hidePassword = !_hidePassword,
+                                ),
                               ),
                               contentPadding: const EdgeInsets.symmetric(
                                 vertical: 14.0,

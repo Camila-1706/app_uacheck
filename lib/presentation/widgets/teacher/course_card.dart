@@ -61,8 +61,17 @@ class CourseCard extends StatelessWidget {
           SizedBox(height: 12),
           Row(
             children: [
-              Row(children: [Icon(Icons.watch_later_outlined), Text(schedule)]),
-              Spacer(flex: 1),
+              Expanded(
+                child: Row(
+                  children: [
+                    Icon(Icons.watch_later_outlined),
+                    Flexible(
+                      child: Text(schedule, overflow: TextOverflow.ellipsis),
+                    ),
+                  ],
+                ),
+              ),
+              SizedBox(width: 8),
               Row(children: [Icon(Icons.home_outlined), Text(classroom)]),
               Spacer(flex: 1),
               Row(
