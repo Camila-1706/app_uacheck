@@ -380,12 +380,14 @@ class HomeStudentScreen extends ConsumerWidget {
                   size: 16,
                 ),
                 const SizedBox(width: 8),
-                Text(
-                  '${course.startTime} - ${course.endTime} · Aula ${course.classroom}',
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 13,
+                Expanded(
+                  child: Text(
+                    '${course.startTime} - ${course.endTime} · Aula ${course.classroom}',
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 13,
+                    ),
                   ),
                 ),
               ],

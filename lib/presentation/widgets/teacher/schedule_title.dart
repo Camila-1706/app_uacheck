@@ -25,22 +25,42 @@ class ScheduleTitle extends StatelessWidget {
         border: Border(bottom: BorderSide(color: AppColors.primaryDark)),
       ),
       child: Container(
-        padding: EdgeInsets.all(8.0),
+        padding: const EdgeInsets.all(8.0),
         child: Row(
           children: [
-            Column(children: [
-              Text(time),
-              Text(period),
-            ],),
-            SizedBox(width: 8,),
-            Column(children: [
-              Text(nombreAsignatura),
-              Text(location),
-            ],)
-        ],),
-
-        
+            Column(
+              children: [
+                Text(time, style: const TextStyle(fontWeight: FontWeight.bold)),
+                Text(
+                  period,
+                  style: TextStyle(color: AppColors.textMuted, fontSize: 12),
+                ),
+              ],
+            ),
+            const SizedBox(width: 12),
+            // Expanded: el nombre usa el espacio que queda y no se sale de la pantalla
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    nombreAsignatura,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                  Text(
+                    location,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(color: AppColors.textMuted, fontSize: 12),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
+      ),
     );
   }
 }

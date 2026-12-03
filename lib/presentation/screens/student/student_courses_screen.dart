@@ -235,11 +235,15 @@ class StudentCoursesScreen extends ConsumerWidget {
                   size: 18,
                 ),
                 const SizedBox(width: 6),
-                Text(
-                  'Prof. ${course.teacherName}',
-                  style: const TextStyle(
-                    fontSize: 14,
-                    color: AppColors.textMuted,
+                Expanded(
+                  child: Text(
+                    'Prof. ${course.teacherName}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 14,
+                      color: AppColors.textMuted,
+                    ),
                   ),
                 ),
               ],
@@ -264,25 +268,27 @@ class StudentCoursesScreen extends ConsumerWidget {
                   child: const Icon(Icons.watch_later_outlined, size: 18),
                 ),
                 const SizedBox(width: 12),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      'Horario',
-                      style: TextStyle(
-                        color: AppColors.textMuted,
-                        fontSize: 12,
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Horario',
+                        style: TextStyle(
+                          color: AppColors.textMuted,
+                          fontSize: 12,
+                        ),
                       ),
-                    ),
-                    Text(
-                      '${course.startTime} - ${course.endTime}  •  Aula ${course.classroom}',
-                      style: TextStyle(
-                        color: Theme.of(context).colorScheme.onSurface,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 14,
+                      Text(
+                        '${course.startTime} - ${course.endTime}  •  Aula ${course.classroom}',
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.onSurface,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 14,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ],
             ),

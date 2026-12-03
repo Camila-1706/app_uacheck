@@ -240,9 +240,11 @@ class HomeTeacherScreen extends ConsumerWidget {
             children: [
               Icon(Icons.watch_later_outlined, color: AppColors.primarySoft),
               const SizedBox(width: 4),
-              Text(
-                '${course.startTime} - ${course.endTime} · Aula ${course.classroom}',
-                style: TextStyle(color: AppColors.primarySoft, fontSize: 15.0),
+              Expanded(
+                child: Text(
+                  '${course.startTime} - ${course.endTime} · Aula ${course.classroom}',
+                  style: TextStyle(color: AppColors.primarySoft, fontSize: 15.0),
+                ),
               ),
             ],
           ),
