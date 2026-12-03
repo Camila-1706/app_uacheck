@@ -38,6 +38,7 @@ dependencies:
     sdk: flutter
   flutter_ble_peripheral: ^3.2.0
   flutter_blue_plus: 2.0.0
+  flutter_dotenv: ^6.0.2
   flutter_localizations:
     sdk: flutter
   flutter_riverpod: ^2.6.1
@@ -75,3 +76,4 @@ flutter:
     - assets/images/logo_icon.png
     - assets/images/logo_uacheck.png
     - assets/icon/
+    - .env
