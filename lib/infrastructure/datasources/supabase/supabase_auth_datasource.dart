@@ -309,4 +309,26 @@ class SupabaseAuthDatasource implements AuthDatasource {
       );
     }
   }
+
+  @override
+  Future<void> updateProfile({
+    required String fullName,
+    required String code,
+  }) async {
+    try {
+      // El servidor valida que el código no sea de otra persona
+      await _client.rpc(
+        'update_my_profile',
+        params: {'p_full_name': fullName.trim(), 'p_code': code.trim()},
+      );
+    } on PostgrestException catch (e) {
+      debugPrint('Error editando perfil: ${e.code} - ${e.message}');
+      throw AppException(_dbMessage(e));
+    } catch (e) {
+      debugPrint('Error de red editando perfil: $e');
+      throw const AppException(
+        'No se pudo conectar. Revisa tu internet e intenta de nuevo.',
+      );
+    }
+  }
 }

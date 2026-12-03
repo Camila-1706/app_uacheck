@@ -94,6 +94,16 @@ class AuthNotifier extends StateNotifier<AuthState> {
     state = AuthState(user: user);
   }
 
+  // Guarda el nombre y el código, y vuelve a leer el perfil
+  Future<void> updateProfile({
+    required String fullName,
+    required String code,
+  }) async {
+    await _repo.updateProfile(fullName: fullName, code: code);
+    final user = await _repo.getCurrentUser();
+    state = AuthState(user: user);
+  }
+
   Future<void> logout() async {
     await _repo.logout();
     state = const AuthState();

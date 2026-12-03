@@ -163,6 +163,17 @@ class ProfileStudentScreen extends ConsumerWidget {
                 ),
 
                 const SizedBox(height: 18),
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton.icon(
+                    icon: const Icon(Icons.edit_outlined),
+                    label: const Text('Editar mis datos'),
+                    onPressed: () =>
+                        ProfileDialogs.showEditProfileDialog(context),
+                  ),
+                ),
+
+                const SizedBox(height: 18),
                 CustomProfileSettings(
                   isDarkMode: ref.watch(darkModeProvider),
                   onDarkModeChanged: (value) =>

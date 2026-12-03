@@ -9,6 +9,7 @@ import '../../../config/helpers/app_exception.dart';
 import '../../../config/helpers/cache_helper.dart';
 import '../../../config/helpers/context_extensions.dart';
 import '../../../config/helpers/photo_helper.dart';
+import '../../../config/helpers/validators.dart';
 
 class ProfileDialogs {
   static Future<void> showClearCacheDialog(
@@ -84,6 +85,13 @@ class ProfileDialogs {
     }
   }
 
+  static Future<void> showEditProfileDialog(BuildContext context) async {
+    await showDialog(
+      context: context,
+      builder: (dialogContext) => const _EditProfileDialog(),
+    );
+  }
+
   static void showHelpSheet(BuildContext context) {
     showModalBottomSheet(
       context: context,
@@ -142,6 +150,107 @@ class ProfileDialogs {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _EditProfileDialog extends ConsumerStatefulWidget {
+  const _EditProfileDialog();
+
+  @override
+  ConsumerState<_EditProfileDialog> createState() => _EditProfileDialogState();
+}
+
+class _EditProfileDialogState extends ConsumerState<_EditProfileDialog> {
+  final formKey = GlobalKey<FormState>();
+  late final TextEditingController fullNameController;
+  late final TextEditingController codeController;
+  bool isSaving = false;
+  String? errorText;
+
+  @override
+  void initState() {
+    super.initState();
+    final user = ref.read(authProvider).user;
+    fullNameController = TextEditingController(text: user?.fullName ?? '');
+    codeController = TextEditingController(text: user?.code ?? '');
+  }
+
+  @override
+  void dispose() {
+    fullNameController.dispose();
+    codeController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    if (!formKey.currentState!.validate()) return;
+
+    setState(() {
+      isSaving = true;
+      errorText = null;
+    });
+    try {
+      await ref
+          .read(authProvider.notifier)
+          .updateProfile(
+            fullName: fullNameController.text,
+            code: codeController.text,
+          );
+      if (!mounted) return;
+      Navigator.of(context).pop();
+      context.showMessage('Datos actualizados');
+    } catch (e) {
+      // El error se muestra dentro del diálogo para que pueda corregir
+      if (!mounted) return;
+      setState(() {
+        isSaving = false;
+        errorText = AppException.messageOf(e);
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Editar mis datos'),
+      content: Form(
+        key: formKey,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextFormField(
+              controller: fullNameController,
+              decoration: const InputDecoration(labelText: 'Nombre completo'),
+              textCapitalization: TextCapitalization.words,
+              validator: Validators.fullName,
+            ),
+            const SizedBox(height: 12),
+            TextFormField(
+              controller: codeController,
+              decoration: const InputDecoration(
+                labelText: 'Código estudiantil',
+              ),
+              keyboardType: TextInputType.number,
+              validator: Validators.userCode,
+            ),
+            if (errorText != null) ...[
+              const SizedBox(height: 12),
+              Text(errorText!, style: const TextStyle(color: AppColors.danger)),
+            ],
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: isSaving ? null : () => Navigator.of(context).pop(),
+          child: const Text('Cancelar'),
+        ),
+        FilledButton(
+          onPressed: isSaving ? null : _save,
+          child: Text(isSaving ? 'Guardando...' : 'Guardar'),
+        ),
+      ],
     );
   }
 }

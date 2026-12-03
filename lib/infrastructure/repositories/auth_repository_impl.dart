@@ -100,4 +100,9 @@ class AuthRepositoryImpl implements AuthRepository {
     }
     return datasource.updatePhoto(imageBytes);
   }
+
+  @override
+  Future<void> updateProfile({required String fullName, required String code}) {
+    return datasource.updateProfile(fullName: fullName, code: code);
+  }
 }

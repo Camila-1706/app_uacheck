@@ -32,4 +32,7 @@ abstract class AuthRepository {
   Future<void> resendRegistrationCode(String email);
   // Sube la foto de perfil del usuario con sesión iniciada
   Future<void> updatePhoto(Uint8List imageBytes);
+
+  // Corrige el nombre y el código del usuario con sesión iniciada
+  Future<void> updateProfile({required String fullName, required String code});
 }
