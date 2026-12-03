@@ -6,6 +6,7 @@ import 'package:app_uacheck_1/config/helpers/date_helper.dart';
 import 'package:app_uacheck_1/config/helpers/qr_helper.dart';
 import 'package:app_uacheck_1/config/theme/app_colors.dart';
 import 'package:app_uacheck_1/domain/entities/attendance_session.dart';
+import 'package:app_uacheck_1/domain/entities/roster_entry.dart';
 import 'package:app_uacheck_1/presentation/providers/providers.dart';
 import 'package:app_uacheck_1/presentation/widgets/shared/custom_app_bar.dart';
 import 'package:app_uacheck_1/presentation/widgets/shared/custom_attendance_student.dart';
@@ -17,6 +18,7 @@ import 'package:go_router/go_router.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
 import '../../../config/helpers/bluetooth_helper.dart';
+import '../../widgets/teacher/attendance_status_sheet.dart';
 
 class GenerateQrScreen extends ConsumerStatefulWidget {
   final String sessionId;
@@ -103,7 +105,7 @@ class _GenerateQrScreenState extends ConsumerState<GenerateQrScreen> {
     _secondsSinceRefresh++;
     if (_secondsSinceRefresh >= _refreshRecordsSeconds) {
       _secondsSinceRefresh = 0;
-      ref.invalidate(sessionRecordsProvider(widget.sessionId));
+      ref.invalidate(sessionRosterProvider(widget.sessionId));
     }
 
     if (_secondsLeft <= 1) {
@@ -234,10 +236,69 @@ class _GenerateQrScreenState extends ConsumerState<GenerateQrScreen> {
     );
   }
 
+  // Lista de todos los matriculados; al tocar uno se puede cambiar su estado
+  Widget _buildRoster(String headerSubtitle, List<RosterEntry> roster) {
+    var markedCount = 0;
+    for (final entry in roster) {
+      if (entry.status == 'present' || entry.status == 'late') markedCount++;
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        CustomSectionHeader(
+          title: 'Registros',
+          subtitle: headerSubtitle,
+          badgeText: '$markedCount/${roster.length}',
+        ),
+        const Padding(
+          padding: EdgeInsets.only(top: 4),
+          child: Text(
+            'Toca un estudiante para marcarlo o corregirlo',
+            style: TextStyle(color: AppColors.textMuted, fontSize: 12),
+          ),
+        ),
+        const SizedBox(height: 12),
+        if (roster.isEmpty)
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 16),
+            child: Center(
+              child: Text(
+                'Esta materia aún no tiene estudiantes matriculados.',
+                style: TextStyle(color: AppColors.textMuted),
+              ),
+            ),
+          )
+        else
+          for (final entry in roster)
+            InkWell(
+              onTap: () => AttendanceStatusSheet.show(
+                context,
+                ref,
+                sessionId: widget.sessionId,
+                entry: entry,
+              ),
+              child: AttendanceStudent(
+                letter: entry.studentName.isEmpty
+                    ? '?'
+                    : entry.studentName[0].toUpperCase(),
+                name: entry.studentName.isEmpty
+                    ? entry.studentCode
+                    : entry.studentName,
+                subtitle: entry.markedAt == null
+                    ? '${entry.studentCode} · sin registro'
+                    : '${entry.studentCode} · ${DateHelper.timeText(entry.markedAt!)}',
+                estado: entry.statusLabel,
+              ),
+            ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final sessionAsync = ref.watch(sessionProvider(widget.sessionId));
-    final recordsAsync = ref.watch(sessionRecordsProvider(widget.sessionId));
+    final rosterAsync = ref.watch(sessionRosterProvider(widget.sessionId));
 
     final session = sessionAsync.maybeWhen<AttendanceSession?>(
       data: (value) => value,
@@ -375,17 +436,10 @@ class _GenerateQrScreenState extends ConsumerState<GenerateQrScreen> {
                   ],
 
                   const SizedBox(height: 12),
-                  CustomSectionHeader(
-                    title: 'Registros',
-                    subtitle: headerSubtitle,
-                    badgeText:
-                        '${recordsAsync.maybeWhen(data: (list) => list.length, orElse: () => 0)}/${session?.totalStudents ?? 0}',
-                  ),
-                  const SizedBox(height: 12),
 
                   // skipLoadingOnReload: al recargar cada 5 s se conserva la lista
                   // en vez de mostrar un spinner
-                  recordsAsync.when(
+                  rosterAsync.when(
                     skipLoadingOnReload: true,
                     loading: () => const Padding(
                       padding: EdgeInsets.all(24),
@@ -395,33 +449,7 @@ class _GenerateQrScreenState extends ConsumerState<GenerateQrScreen> {
                       AppException.messageOf(error),
                       style: const TextStyle(color: AppColors.danger),
                     ),
-                    data: (records) {
-                      if (records.isEmpty) {
-                        return const Padding(
-                          padding: EdgeInsets.symmetric(vertical: 16),
-                          child: Center(
-                            child: Text(
-                              'Aún nadie ha marcado asistencia.',
-                              style: TextStyle(color: AppColors.textMuted),
-                            ),
-                          ),
-                        );
-                      }
-                      return Column(
-                        children: [
-                          for (final record in records)
-                            AttendanceStudent(
-                              letter: record.studentName.isEmpty
-                                  ? '?'
-                                  : record.studentName[0].toUpperCase(),
-                              name: record.studentName,
-                              subtitle:
-                                  '${record.studentCode} · ${DateHelper.timeText(record.markedAt)}',
-                              estado: record.statusLabel,
-                            ),
-                        ],
-                      );
-                    },
+                    data: (roster) => _buildRoster(headerSubtitle, roster),
                   ),
                 ],
               ),

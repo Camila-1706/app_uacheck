@@ -17,6 +17,7 @@ import 'package:go_router/go_router.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
 import '../../widgets/shared/scanner_error_view.dart';
+import '../../widgets/teacher/attendance_status_sheet.dart';
 
 class LiveSessionScreen extends ConsumerStatefulWidget {
   final String sessionId;
@@ -110,68 +111,6 @@ class _LiveSessionScreenState extends ConsumerState<LiveSessionScreen> {
     } catch (e) {
       _lastToken = null; // permite reintentar si falló
       _showFeedback(AppException.messageOf(e), isError: true);
-    }
-  }
-
-  Future<void> _showStatusSheet(RosterEntry entry) async {
-    final chosenStatus = await showModalBottomSheet<String>(
-      context: context,
-      builder: (sheetContext) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Text(
-                entry.studentName.isEmpty
-                    ? entry.studentCode
-                    : entry.studentName,
-                style: const TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 16,
-                ),
-              ),
-            ),
-            ListTile(
-              leading: Icon(
-                Icons.check_circle_outline,
-                color: AppColors.primary,
-              ),
-              title: const Text('Presente'),
-              onTap: () => Navigator.of(sheetContext).pop('present'),
-            ),
-            ListTile(
-              leading: const Icon(Icons.access_time, color: AppColors.warning),
-              title: const Text('Tarde'),
-              onTap: () => Navigator.of(sheetContext).pop('late'),
-            ),
-            ListTile(
-              leading: const Icon(
-                Icons.cancel_outlined,
-                color: AppColors.danger,
-              ),
-              title: const Text('Ausente'),
-              onTap: () => Navigator.of(sheetContext).pop('absent'),
-            ),
-          ],
-        ),
-      ),
-    );
-
-    if (chosenStatus == null || !mounted) return;
-
-    try {
-      await ref
-          .read(sessionRepositoryProvider)
-          .setAttendanceManually(
-            sessionId: widget.sessionId,
-            studentCode: entry.studentCode,
-            status: chosenStatus,
-          );
-      ref.invalidate(sessionRosterProvider(widget.sessionId));
-      if (mounted) context.showMessage('Asistencia actualizada');
-    } catch (e) {
-      if (mounted) context.showMessage(AppException.messageOf(e), error: true);
     }
   }
 
@@ -397,7 +336,12 @@ class _LiveSessionScreenState extends ConsumerState<LiveSessionScreen> {
         else
           for (final entry in roster)
             InkWell(
-              onTap: () => _showStatusSheet(entry),
+              onTap: () => AttendanceStatusSheet.show(
+                context,
+                ref,
+                sessionId: widget.sessionId,
+                entry: entry,
+              ),
               child: AttendanceStudent(
                 letter: entry.studentName.isEmpty
                     ? '?'
