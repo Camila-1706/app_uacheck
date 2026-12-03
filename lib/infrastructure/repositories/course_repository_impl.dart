@@ -24,6 +24,43 @@ class CourseRepositoryImpl implements CourseRepository {
     required String classroom,
     required List<ClassTime> schedule,
   }) async {
+    _checkSchedule(schedule);
+    return datasource.createCourse(
+      name: name,
+      code: code,
+      groupName: groupName,
+      classroom: classroom,
+      schedule: schedule,
+    );
+  }
+
+  @override
+  Future<void> updateCourse({
+    required String courseId,
+    required String name,
+    required String code,
+    required String groupName,
+    required String classroom,
+    required List<ClassTime> schedule,
+  }) async {
+    _checkSchedule(schedule);
+
+    await datasource.updateCourse(
+      courseId: courseId,
+      name: name,
+      code: code,
+      groupName: groupName,
+      classroom: classroom,
+      schedule: schedule,
+    );
+  }
+
+  @override
+  Future<void> deleteCourse(String courseId) =>
+      datasource.deleteCourse(courseId);
+
+  // Mismas reglas al crear y al editar
+  void _checkSchedule(List<ClassTime> schedule) {
     if (schedule.isEmpty) {
       throw const AppException('Selecciona al menos un día de clase.');
     }
@@ -36,14 +73,6 @@ class CourseRepositoryImpl implements CourseRepository {
       );
       if (rangeError != null) throw AppException(rangeError);
     }
-
-    return datasource.createCourse(
-      name: name,
-      code: code,
-      groupName: groupName,
-      classroom: classroom,
-      schedule: schedule,
-    );
   }
 
   @override

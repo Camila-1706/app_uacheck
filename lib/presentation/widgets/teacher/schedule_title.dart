@@ -6,6 +6,7 @@ class ScheduleTitle extends StatelessWidget {
   final String period;
   final String nombreAsignatura;
   final String location;
+  final bool inProgress;
 
   const ScheduleTitle({
     super.key,
@@ -13,6 +14,7 @@ class ScheduleTitle extends StatelessWidget {
     required this.period,
     required this.nombreAsignatura,
     required this.location,
+    this.inProgress = false,
   });
 
   @override
@@ -28,6 +30,16 @@ class ScheduleTitle extends StatelessWidget {
         padding: const EdgeInsets.all(8.0),
         child: Row(
           children: [
+            // Barrita de color: verde si la clase está en curso
+            Container(
+              width: 4,
+              height: 36,
+              decoration: BoxDecoration(
+                color: inProgress ? AppColors.success : AppColors.border,
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+            const SizedBox(width: 10),
             Column(
               children: [
                 Text(time, style: const TextStyle(fontWeight: FontWeight.bold)),

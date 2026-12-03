@@ -19,6 +19,19 @@ abstract class CourseRepository {
     required List<ClassTime> schedule,
   });
 
+  // Cambia los datos de una materia que ya existe
+  Future<void> updateCourse({
+    required String courseId,
+    required String name,
+    required String code,
+    required String groupName,
+    required String classroom,
+    required List<ClassTime> schedule,
+  });
+
+  // Borra la materia con sus matrículas, sesiones y asistencias
+  Future<void> deleteCourse(String courseId);
+
   Future<EnrollResult> enrollStudents({
     required String courseId,
     required List<ImportedStudent> students,

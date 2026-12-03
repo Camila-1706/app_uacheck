@@ -7,6 +7,7 @@ import 'package:app_uacheck_1/presentation/widgets/teacher/quick_action.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:app_uacheck_1/config/helpers/context_extensions.dart';
 import 'package:app_uacheck_1/config/helpers/date_helper.dart';
 import 'package:app_uacheck_1/presentation/widgets/teacher/start_session_dialog.dart';
 
@@ -50,6 +51,47 @@ class CourseDetailScreen extends ConsumerWidget {
         ),
       ),
     );
+  }
+
+  Future<void> _confirmDelete(
+    BuildContext context,
+    WidgetRef ref,
+    Course course,
+  ) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Eliminar materia'),
+        content: Text(
+          'Se borrará "${course.title}" con sus estudiantes, sesiones y asistencias. '
+          'Esto no se puede deshacer.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Cancelar'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: AppColors.danger),
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('Eliminar'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !context.mounted) return;
+
+    try {
+      await ref.read(courseRepositoryProvider).deleteCourse(course.id);
+      ref.invalidate(teacherCoursesProvider);
+      if (!context.mounted) return;
+      context.showMessage('Materia eliminada');
+      context.go('/teacher/courses');
+    } catch (e) {
+      if (context.mounted) {
+        context.showMessage(AppException.messageOf(e), error: true);
+      }
+    }
   }
 
   Widget _buildLastSessionCard(BuildContext context, WidgetRef ref) {

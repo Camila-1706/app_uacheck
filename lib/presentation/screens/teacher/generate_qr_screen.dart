@@ -57,7 +57,8 @@ class _GenerateQrScreenState extends ConsumerState<GenerateQrScreen> {
 
   // Texto del QR; lleva una marca cuando el Bluetooth está activo
   String? get _qrData {
-    if (_qrToken == null) return null;
+    // Espera a saber si hay Bluetooth, para no mostrar un QR sin la marca B
+    if (_qrToken == null || _bluetoothActive == null) return null;
     return QrHelper.buildSessionQr(
       widget.sessionId,
       _qrToken!,
@@ -178,6 +179,32 @@ class _GenerateQrScreenState extends ConsumerState<GenerateQrScreen> {
     }
   }
 
+  // Al salir con la flecha de atrás: avisa que la sesión sigue abierta
+  Future<void> _confirmExit() async {
+    final leave = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('¿Salir sin finalizar?'),
+        content: const Text(
+          'La sesión seguirá abierta y no contará en las estadísticas hasta que la finalices. '
+          'Puedes volver a ella iniciando la asistencia de esta materia otra vez.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('Salir'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Quedarme'),
+          ),
+        ],
+      ),
+    );
+
+    if (leave == true && mounted && context.canPop()) context.pop();
+  }
+
   Widget _buildBluetoothStatus() {
     final String statusText;
     final Color statusColor;
@@ -224,181 +251,197 @@ class _GenerateQrScreenState extends ConsumerState<GenerateQrScreen> {
           : '${session.courseTitle} · tarde después de ${session.lateAfterMinutes} min';
     }
 
-    return Scaffold(
-      appBar: const CustomAppBar(title: 'Generar QR', showBackButton: true),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          child: Padding(
-            padding: const EdgeInsets.all(24.0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Row(
-                      children: [
-                        CircleAvatar(
-                          radius: 18,
-                          backgroundColor: AppColors.successSoft,
-                          child: Icon(
-                            Icons.timer_outlined,
-                            color: Theme.of(context).colorScheme.primary,
-                            size: 20,
+    // canPop: false = el botón atrás del celular no sale directo, primero pregunta
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _confirmExit();
+      },
+      child: Scaffold(
+        appBar: CustomAppBar(
+          title: 'Generar QR',
+          showBackButton: true,
+          onBackTap: _confirmExit,
+        ),
+        body: SafeArea(
+          child: SingleChildScrollView(
+            child: Padding(
+              padding: const EdgeInsets.all(24.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Row(
+                        children: [
+                          CircleAvatar(
+                            radius: 18,
+                            backgroundColor: AppColors.successSoft,
+                            child: Icon(
+                              Icons.timer_outlined,
+                              color: Theme.of(context).colorScheme.primary,
+                              size: 20,
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Text(
+                                'Ciclo de validez',
+                                style: TextStyle(
+                                  color: AppColors.textMuted,
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              Text(
+                                '00:${_secondsLeft.toString().padLeft(2, '0')}',
+                                style: TextStyle(
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .onSurface,
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                      ElevatedButton.icon(
+                        onPressed: _rotateToken,
+                        icon: const Icon(Icons.refresh, size: 16),
+                        label: const Text(
+                          'Regenerar',
+                          style: TextStyle(fontSize: 12),
+                        ),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.background,
+                          foregroundColor: Theme.of(context)
+                              .colorScheme
+                              .onSurface,
+                          elevation: 0,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(20),
                           ),
                         ),
-                        const SizedBox(width: 10),
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const Text(
-                              'Ciclo de validez',
-                              style: TextStyle(
-                                color: AppColors.textMuted,
-                                fontSize: 11,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                            Text(
-                              '00:${_secondsLeft.toString().padLeft(2, '0')}',
-                              style: TextStyle(
-                                color: Theme.of(context).colorScheme.onSurface,
-                                fontSize: 16,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                    ElevatedButton.icon(
-                      onPressed: _rotateToken,
-                      icon: const Icon(Icons.refresh, size: 16),
-                      label: const Text(
-                        'Regenerar',
-                        style: TextStyle(fontSize: 12),
                       ),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.background,
-                        foregroundColor: Theme.of(context)
-                            .colorScheme
-                            .onSurface,
-                        elevation: 0,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(20),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(4),
+                    child: LinearProgressIndicator(
+                      value: _secondsLeft / _rotationSeconds,
+                      backgroundColor: AppColors.border,
+                      color: Theme.of(context).colorScheme.primary,
+                      minHeight: 6,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  _buildBluetoothStatus(),
+                  const SizedBox(height: 12),
+
+                  Center(
+                    child: Container(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(20),
+                        color: Colors.white,
+                        border: Border.all(color: AppColors.border),
+                      ),
+                      height: 240,
+                      width: 240,
+                      padding: const EdgeInsets.all(16),
+                      child: _qrData == null
+                          ? const Center(child: CircularProgressIndicator())
+                          : QrImageView(data: _qrData!),
+                    ),
+                  ),
+
+                  if (_errorMessage != null) ...[
+                    const SizedBox(height: 8),
+                    Center(
+                      child: Text(
+                        _errorMessage!,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          color: AppColors.danger,
+                          fontSize: 12,
                         ),
                       ),
                     ),
                   ],
-                ),
-                const SizedBox(height: 12),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(4),
-                  child: LinearProgressIndicator(
-                    value: _secondsLeft / _rotationSeconds,
-                    backgroundColor: AppColors.border,
-                    color: Theme.of(context).colorScheme.primary,
-                    minHeight: 6,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                _buildBluetoothStatus(),
-                const SizedBox(height: 12),
 
-                Center(
-                  child: Container(
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(20),
-                      color: Colors.white,
-                      border: Border.all(color: AppColors.border),
-                    ),
-                    height: 240,
-                    width: 240,
-                    padding: const EdgeInsets.all(16),
-                    child: _qrData == null
-                        ? const Center(child: CircularProgressIndicator())
-                        : QrImageView(data: _qrData!),
+                  const SizedBox(height: 12),
+                  CustomSectionHeader(
+                    title: 'Registros',
+                    subtitle: headerSubtitle,
+                    badgeText:
+                        '${recordsAsync.maybeWhen(data: (list) => list.length, orElse: () => 0)}/${session?.totalStudents ?? 0}',
                   ),
-                ),
+                  const SizedBox(height: 12),
 
-                if (_errorMessage != null) ...[
-                  const SizedBox(height: 8),
-                  Center(
-                    child: Text(
-                      _errorMessage!,
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        color: AppColors.danger,
-                        fontSize: 12,
-                      ),
+                  // skipLoadingOnReload: al recargar cada 5 s se conserva la lista
+                  // en vez de mostrar un spinner
+                  recordsAsync.when(
+                    skipLoadingOnReload: true,
+                    loading: () => const Padding(
+                      padding: EdgeInsets.all(24),
+                      child: Center(child: CircularProgressIndicator()),
                     ),
+                    error: (error, _) => Text(
+                      AppException.messageOf(error),
+                      style: const TextStyle(color: AppColors.danger),
+                    ),
+                    data: (records) {
+                      if (records.isEmpty) {
+                        return const Padding(
+                          padding: EdgeInsets.symmetric(vertical: 16),
+                          child: Center(
+                            child: Text(
+                              'Aún nadie ha marcado asistencia.',
+                              style: TextStyle(color: AppColors.textMuted),
+                            ),
+                          ),
+                        );
+                      }
+                      return Column(
+                        children: [
+                          for (final record in records)
+                            AttendanceStudent(
+                              letter: record.studentName.isEmpty
+                                  ? '?'
+                                  : record.studentName[0].toUpperCase(),
+                              name: record.studentName,
+                              subtitle:
+                                  '${record.studentCode} · ${DateHelper.timeText(record.markedAt)}',
+                              estado: record.statusLabel,
+                            ),
+                        ],
+                      );
+                    },
                   ),
                 ],
-
-                const SizedBox(height: 12),
-                CustomSectionHeader(
-                  title: 'Registros',
-                  subtitle: headerSubtitle,
-                  badgeText:
-                      '${recordsAsync.maybeWhen(data: (list) => list.length, orElse: () => 0)}/${session?.totalStudents ?? 0}',
-                ),
-                const SizedBox(height: 12),
-
-                // skipLoadingOnReload: al recargar cada 5 s se conserva la lista
-                // en vez de mostrar un spinner
-                recordsAsync.when(
-                  skipLoadingOnReload: true,
-                  loading: () => const Padding(
-                    padding: EdgeInsets.all(24),
-                    child: Center(child: CircularProgressIndicator()),
-                  ),
-                  error: (error, _) => Text(
-                    AppException.messageOf(error),
-                    style: const TextStyle(color: AppColors.danger),
-                  ),
-                  data: (records) {
-                    if (records.isEmpty) {
-                      return const Padding(
-                        padding: EdgeInsets.symmetric(vertical: 16),
-                        child: Center(
-                          child: Text(
-                            'Aún nadie ha marcado asistencia.',
-                            style: TextStyle(color: AppColors.textMuted),
-                          ),
-                        ),
-                      );
-                    }
-                    return Column(
-                      children: [
-                        for (final record in records)
-                          AttendanceStudent(
-                            letter: record.studentName.isEmpty
-                                ? '?'
-                                : record.studentName[0].toUpperCase(),
-                            name: record.studentName,
-                            subtitle:
-                                '${record.studentCode} · ${DateHelper.timeText(record.markedAt)}',
-                            estado: record.statusLabel,
-                          ),
-                      ],
-                    );
-                  },
-                ),
-              ],
+              ),
             ),
           ),
         ),
-      ),
-      bottomNavigationBar: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 24.0),
-          child: CustomButton(
-            icon: Icons.rectangle_outlined,
-            text: 'Finalizar sesión',
-            backgroundColor: AppColors.danger,
-            foregroundColor: Colors.white,
-            isLoading: _ending,
-            onPressed: _ending ? null : _endSession,
+        bottomNavigationBar: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              vertical: 8.0,
+              horizontal: 24.0,
+            ),
+            child: CustomButton(
+              icon: Icons.rectangle_outlined,
+              text: 'Finalizar sesión',
+              backgroundColor: AppColors.danger,
+              foregroundColor: Colors.white,
+              isLoading: _ending,
+              onPressed: _ending ? null : _endSession,
+            ),
           ),
         ),
       ),

@@ -87,6 +87,59 @@ class SupabaseCourseDatasource implements CourseDatasource {
   }
 
   @override
+  Future<void> updateCourse({
+    required String courseId,
+    required String name,
+    required String code,
+    required String groupName,
+    required String classroom,
+    required List<ClassTime> schedule,
+  }) async {
+    try {
+      await _client
+          .from('courses')
+          .update({
+            'name': name.trim(),
+            'code': code.trim(),
+            'group_name': groupName.trim(),
+            'classroom': classroom.trim(),
+            'days': schedule.map((classTime) => classTime.day).toList(),
+            'start_times': schedule
+                .map((classTime) => classTime.startTime)
+                .toList(),
+            'end_times': schedule
+                .map((classTime) => classTime.endTime)
+                .toList(),
+          })
+          .eq('id', courseId);
+    } on PostgrestException catch (e) {
+      debugPrint('Error editando materia: ${e.code} - ${e.message}');
+      throw AppException(_dbMessage(e));
+    } catch (e) {
+      debugPrint('Error de red editando materia: $e');
+      throw const AppException(
+        'No se pudo conectar. Revisa tu internet e intenta de nuevo.',
+      );
+    }
+  }
+
+  @override
+  Future<void> deleteCourse(String courseId) async {
+    try {
+      // La base de datos borra en cascada matrículas, sesiones y asistencias
+      await _client.from('courses').delete().eq('id', courseId);
+    } on PostgrestException catch (e) {
+      debugPrint('Error eliminando materia: ${e.code} - ${e.message}');
+      throw AppException(_dbMessage(e));
+    } catch (e) {
+      debugPrint('Error de red eliminando materia: $e');
+      throw const AppException(
+        'No se pudo conectar. Revisa tu internet e intenta de nuevo.',
+      );
+    }
+  }
+
+  @override
   Future<EnrollResult> enrollStudents({
     required String courseId,
     required List<ImportedStudent> students,

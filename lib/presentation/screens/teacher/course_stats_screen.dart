@@ -396,9 +396,11 @@ class _CourseStatsScreenState extends ConsumerState<CourseStatsScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    'Distribución del semestre',
-                    style: TextStyle(fontWeight: FontWeight.bold),
+                  Expanded(
+                    child: Text(
+                      'Distribución del semestre',
+                      style: TextStyle(fontWeight: FontWeight.bold),
+                    ),
                   ),
                   Text(
                     'sesiones',

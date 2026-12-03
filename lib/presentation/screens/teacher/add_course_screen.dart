@@ -13,10 +13,13 @@ import 'package:go_router/go_router.dart';
 import 'package:app_uacheck_1/config/helpers/csv_helper.dart';
 import 'package:app_uacheck_1/config/helpers/student_import_helper.dart';
 import 'package:app_uacheck_1/presentation/widgets/teacher/import_summary.dart';
+import 'package:app_uacheck_1/domain/entities/course.dart';
 
 class AddCourseScreen extends ConsumerStatefulWidget {
-  const AddCourseScreen({super.key});
+  // Si llega una materia, la pantalla sirve para editarla
+  final Course? courseToEdit;
 
+  const AddCourseScreen({super.key, this.courseToEdit});
   @override
   ConsumerState<AddCourseScreen> createState() => _AddCourseScreenState();
 }
@@ -38,6 +41,26 @@ class _AddCourseScreenState extends ConsumerState<AddCourseScreen> {
 
   bool _saving = false;
   StudentImportResult? _importResult;
+
+  bool get _isEditing => widget.courseToEdit != null;
+
+  @override
+  void initState() {
+    super.initState();
+    final course = widget.courseToEdit;
+    if (course == null) return;
+
+    // Al editar, el formulario empieza con los datos actuales
+    _nameController.text = course.name;
+    _codeController.text = course.code;
+    _groupController.text = course.groupName;
+    _classroomController.text = course.classroom;
+    for (final classTime in course.schedule) {
+      _selectedDays.add(classTime.day);
+      _startTimes[classTime.day] = classTime.startTime;
+      _endTimes[classTime.day] = classTime.endTime;
+    }
+  }
 
   @override
   void dispose() {
@@ -128,6 +151,22 @@ class _AddCourseScreenState extends ConsumerState<AddCourseScreen> {
           ),
       ];
 
+      if (_isEditing) {
+        await repo.updateCourse(
+          courseId: widget.courseToEdit!.id,
+          name: _nameController.text,
+          code: _codeController.text,
+          groupName: _groupController.text,
+          classroom: _classroomController.text,
+          schedule: schedule,
+        );
+        ref.invalidate(teacherCoursesProvider);
+        if (!mounted) return;
+        context.showMessage('Materia actualizada');
+        context.pop();
+        return;
+      }
+
       final courseId = await repo.createCourse(
         name: _nameController.text,
         code: _codeController.text,
@@ -201,7 +240,10 @@ class _AddCourseScreenState extends ConsumerState<AddCourseScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: CustomAppBar(title: 'Añadir Materia', showBackButton: true),
+      appBar: CustomAppBar(
+        title: _isEditing ? 'Editar Materia' : 'Añadir Materia',
+        showBackButton: true,
+      ),
       body: SafeArea(
         child: SingleChildScrollView(
           child: Padding(
@@ -280,84 +322,88 @@ class _AddCourseScreenState extends ConsumerState<AddCourseScreen> {
                   for (final day in _selectedDays.toList()..sort())
                     _buildDayTimeRow(day),
 
-                  const SizedBox(height: 24),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Expanded(
-                        child: Text(
-                          'Cargar estudiantes',
-                          style: TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 16,
-                            color: Theme.of(context).colorScheme.onSurface,
-                          ),
-                        ),
-                      ),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 4,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppColors.background,
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: AppColors.border),
-                        ),
-                        child: Text(
-                          '${_importResult?.students.length ?? 0} estudiantes cargados',
-                          style: const TextStyle(
-                            fontSize: 11,
-                            color: AppColors.textMuted,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 14),
-                  Center(
-                    child: Column(
+                  if (!_isEditing) ...[
+                    const SizedBox(height: 24),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        CircleAvatar(
-                          radius: 28,
-                          backgroundColor: AppColors.background,
-                          child: Icon(
-                            Icons.file_upload_outlined,
-                            color: Theme.of(context).colorScheme.primary,
-                            size: 28,
+                        Expanded(
+                          child: Text(
+                            'Cargar estudiantes',
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 16,
+                              color: Theme.of(context).colorScheme.onSurface,
+                            ),
                           ),
                         ),
-                        const SizedBox(height: 12),
-                        const Text(
-                          'Sube el archivo institucional para vincular de\nforma inmediata a los cursantes.',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            color: AppColors.textMuted,
-                            fontSize: 12,
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppColors.background,
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: AppColors.border),
+                          ),
+                          child: Text(
+                            '${_importResult?.students.length ?? 0} estudiantes cargados',
+                            style: const TextStyle(
+                              fontSize: 11,
+                              color: AppColors.textMuted,
+                              fontWeight: FontWeight.w500,
+                            ),
                           ),
                         ),
-                        const SizedBox(height: 16),
-                        CustomButton(
-                          icon: Icons.menu_book_outlined,
-                          text: _importResult == null
-                              ? 'Subir CSV'
-                              : 'Cambiar archivo',
-                          isOutlined: true,
-                          onPressed: _pickCsv,
-                        ),
-                        if (_importResult != null) ...[
-                          const SizedBox(height: 8),
-                          ImportSummary(result: _importResult!),
-                        ],
                       ],
                     ),
-                  ),
+                    const SizedBox(height: 14),
+                    Center(
+                      child: Column(
+                        children: [
+                          CircleAvatar(
+                            radius: 28,
+                            backgroundColor: AppColors.background,
+                            child: Icon(
+                              Icons.file_upload_outlined,
+                              color: Theme.of(context).colorScheme.primary,
+                              size: 28,
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          const Text(
+                            'Sube el archivo institucional para vincular de\nforma inmediata a los cursantes.',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              color: AppColors.textMuted,
+                              fontSize: 12,
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                          CustomButton(
+                            icon: Icons.menu_book_outlined,
+                            text: _importResult == null
+                                ? 'Subir CSV'
+                                : 'Cambiar archivo',
+                            isOutlined: true,
+                            onPressed: _pickCsv,
+                          ),
+                          if (_importResult != null) ...[
+                            const SizedBox(height: 8),
+                            ImportSummary(result: _importResult!),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ],
                   const SizedBox(height: 32),
 
                   CustomButton(
-                    icon: Icons.add,
-                    text: _saving ? 'Guardando...' : 'Guardar materia',
+                    icon: _isEditing ? Icons.save_outlined : Icons.add,
+                    text: _saving
+                        ? 'Guardando...'
+                        : (_isEditing ? 'Guardar cambios' : 'Guardar materia'),
                     isLoading: _saving,
                     backgroundColor: Theme.of(context).colorScheme.primary,
                     foregroundColor: Colors.white,

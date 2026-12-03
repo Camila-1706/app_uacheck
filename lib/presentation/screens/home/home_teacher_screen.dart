@@ -174,6 +174,7 @@ class HomeTeacherScreen extends ConsumerWidget {
                 period: course.startPeriod,
                 location: 'Aula ${course.classroom}',
                 nombreAsignatura: course.title,
+                inProgress: course.isInProgress(now),
               ),
             ),
       ],

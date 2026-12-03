@@ -15,7 +15,9 @@ import 'package:app_uacheck_1/presentation/screens/teacher/generate_qr_screen.da
 import 'package:app_uacheck_1/presentation/screens/teacher/live_session_screen.dart';
 import 'package:app_uacheck_1/presentation/screens/teacher/student_list_screen.dart';
 import 'package:app_uacheck_1/presentation/screens/teacher/teacher_courses_screen.dart';
+import 'package:app_uacheck_1/domain/entities/course.dart';
 
+import '../../presentation/screens/auth/splash_screen.dart';
 import '../../presentation/screens/auth/verify_email_screen.dart';
 
 import 'package:go_router/go_router.dart';
@@ -34,11 +36,18 @@ final routerProvider = Provider<GoRouter>((ref) {
   ref.onDispose(refresh.dispose);
 
   return GoRouter(
-    initialLocation: '/welcome',
+    initialLocation: '/splash',
     refreshListenable: refresh,
     redirect: (context, state) {
-      final user = ref.read(authProvider).user;
+      final authState = ref.read(authProvider);
+      final user = authState.user;
       final location = state.matchedLocation;
+
+      if (location == '/splash') {
+        if (authState.loading) return null;
+        if (user == null) return '/welcome';
+        return user.isTeacher ? '/teacher/home' : '/student/home';
+      }
 
       const publicRoutes = [
         '/welcome',
@@ -66,6 +75,10 @@ final routerProvider = Provider<GoRouter>((ref) {
     },
     routes: [
       //AUTH
+      GoRoute(
+        path: '/splash',
+        builder: (context, state) => const SplashScreen(),
+      ),
       GoRoute(
         path: '/welcome',
         builder: (context, state) => const WelcomeScreen(),
@@ -116,6 +129,12 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/teacher/session/:sessionId/scan',
         builder: (context, state) =>
             LiveSessionScreen(sessionId: state.pathParameters['sessionId']!),
+      ),
+      GoRoute(
+        path: '/teacher/course/:courseId/edit',
+        // La materia llega en extra desde el detalle
+        builder: (context, state) =>
+            AddCourseScreen(courseToEdit: state.extra as Course?),
       ),
       GoRoute(
         path: '/teacher/course/:courseId/students',
